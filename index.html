@@ -55,7 +55,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 16px;
+            padding: 12px 20px;
             background: rgba(30, 41, 59, 0.9);
             backdrop-filter: blur(10px);
             border-bottom: 1px solid #334155;
@@ -68,7 +68,7 @@
             align-items: center;
             gap: 6px;
             font-weight: bold;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
 
         main {
@@ -84,6 +84,48 @@
             margin: 0 auto;
             box-sizing: border-box;
             position: relative;
+            transition: max-width 0.3s ease;
+        }
+
+        /* RESPONSIVE FOLD / TABLET MODUS (ab 768px Breite) */
+        @media (min-width: 768px) {
+            main {
+                max-width: 850px;
+            }
+            .card {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                align-items: center;
+                padding: 30px !important;
+            }
+            .card-left-side {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                border-right: 1px solid #334155;
+                padding-right: 20px;
+            }
+            .card-right-side {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+            }
+            /* Geschwungener Schlangen-Pfad auf großen Bildschirmen */
+            .path-nodes {
+                flex-direction: row !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 30px 60px !important;
+                max-width: 700px;
+            }
+            .path-node:nth-child(even) {
+                transform: translateY(30px);
+            }
+            .path-node:nth-child(odd) {
+                transform: translateY(-30px);
+            }
         }
 
         .sub-header-bar {
@@ -122,7 +164,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 230px;
+            max-width: 280px;
         }
 
         .card {
@@ -425,7 +467,7 @@
         <section id="section-dialog" class="hidden" style="width: 100%;">
             <div class="sub-header-bar">
                 <button class="back-nav-btn" onclick="switchTab('path')">← Zurück</button>
-                <div class="sub-header-title" id="dialog-sub-title">Hör-Dialog</div>
+                <div class="sub-header-title" id="dialog-sub-title">Dynamischer Hör-Dialog</div>
             </div>
             <div class="card" id="card-content-dialog"></div>
         </section>
@@ -455,7 +497,6 @@
             <div class="card" id="card-content-studio"></div>
         </section>
 
-        <!-- NEU: Einstellungs-Sektion für die Lautschrift -->
         <section id="section-settings" class="hidden" style="width: 100%;">
             <div class="sub-header-bar">
                 <button class="back-nav-btn" onclick="switchTab('path')">← Zurück</button>
@@ -610,7 +651,6 @@
             6: { name: "6. Natur, Zeit & Alltag", completed: false }
         };
 
-        // Einstellung für Lautschrift: 'always' (immer an), 'never' (immer aus), 'smart' (aus bei Ton/Zeichnen)
         let translitSetting = localStorage.getItem('thai_quest_translit') || 'smart';
 
         function setTranslitMode(mode) {
@@ -635,7 +675,6 @@
             });
         }
 
-        // Prüft, ob die Transliteration in der aktuellen Aufgabe angezeigt werden soll
         function shouldShowTranslit(isDrawingOrToneTask = false) {
             if (translitSetting === 'always') return true;
             if (translitSetting === 'never') return false;
@@ -643,40 +682,82 @@
             return true;
         }
 
-        let dialogues = [
-            {
-                title: "Im Restaurant bestellen",
-                context: "Du kommst in ein Restaurant, bestellst Wasser und besprichst die Schärfe.",
-                lines: [
-                    { speaker: "Kellner", thai: "สวัสดีครับ", translit: "sà-wàt-dee kráp", meaning: "Guten Tag!" },
-                    { speaker: "Du", thai: "ขอน้ำครับ", translit: "kǎw náam kráp", meaning: "Ich hätte gerne Wasser, bitte." },
-                    { speaker: "Kellner", thai: "กินเผ็ดไหม", translit: "gin phèt mǎai", meaning: "Isst du scharf?" },
-                    { speaker: "Du", thai: "ไม่เผ็ดครับ", translit: "mâi phèt kráp", meaning: "Nicht scharf, bitte." }
-                ],
-                question: "Was bestellt und verlangt der Gast?",
-                options: [
-                    { text: "Wasser und Essen ohne Schärfe", correct: true },
-                    { text: "Sehr scharfe Suppe und Cola", correct: false },
-                    { text: "Die Rechnung für die Toilette", correct: false }
-                ]
-            },
-            {
-                title: "Wiedersehen unter Freunden",
-                context: "Du triffst einen alten Bekannten und wirst nach deinem Befinden gefragt.",
-                lines: [
-                    { speaker: "Freund", thai: "สวัสดีครับเพื่อน", translit: "sà-wàt-dee kráp phûan", meaning: "Hallo mein Freund!" },
-                    { speaker: "Freund", thai: "สบายดีไหม", translit: "sà-baai-dee mǎai", meaning: "Wie geht es dir?" },
-                    { speaker: "Du", thai: "สบายดี ขอบคุณครับ", translit: "sà-baai-dee kàwp-kun kráp", meaning: "Mir geht es gut, danke." },
-                    { speaker: "Freund", thai: "ดีมากครับ", translit: "dee mâak kráp", meaning: "Sehr gut!" }
-                ],
-                question: "Worüber unterhalten sich die beiden zu Beginn?",
-                options: [
-                    { text: "Wie es dem anderen geht", correct: true },
-                    { text: "Wo es das beste Restaurant gibt", correct: false },
-                    { text: "Wie viel das Wasser kostet", correct: false }
-                ]
-            }
-        ];
+        // --- DYNAMISCHE & ABWECHSLUNGSREICHE DIALOGE (Nutzen den Vokabel-Pool) ---
+        function generateDynamicDialog(dialogId) {
+            // Szenarien als Basis, die mit echten gelernten Wörtern angereichert werden
+            let scenarios = [
+                {
+                    title: "Im Restaurant bestellen",
+                    context: "Du bist in einem thailändischen Lokal und bestellst Getränke und Essen.",
+                    getLines: () => {
+                        let water = vocabs.find(v => v.meaning.toLowerCase().includes("wasser")) || { thai: "น้ำ", translit: "náam", meaning: "Wasser" };
+                        let eat = vocabs.find(v => v.meaning.toLowerCase().includes("essen")) || { thai: "กิน", translit: "gin", meaning: "essen" };
+                        let spicy = vocabs.find(v => v.meaning.toLowerCase().includes("scharf")) || { thai: "เผ็ด", translit: "phèt", meaning: "Scharf" };
+                        return [
+                            { speaker: "Kellner", thai: "สวัสดีครับ", translit: "sà-wàt-dee kráp", meaning: "Guten Tag!" },
+                            { speaker: "Du", thai: `ขอ${water.thai}ครับ`, translit: `kǎw ${water.translit} kráp`, meaning: `Ich hätte gerne ${water.meaning}, bitte.` },
+                            { speaker: "Kellner", thai: `คุณอยาก${eat.thai}อะไรไหม`, translit: `khun yàak ${eat.translit} à-rai mǎai`, meaning: `Möchtest du etwas ${eat.meaning}?` },
+                            { speaker: "Du", thai: `ไม่${spicy.thai}ครับ`, translit: `mâi ${spicy.translit} kráp`, meaning: `Nicht ${spicy.meaning}, bitte.` }
+                        ];
+                    },
+                    question: "Welche Eigenschaften oder Wünsche wurden im Restaurant geäußert?",
+                    options: [
+                        { text: "Wasser bestellen und nicht scharf essen", correct: true },
+                        { text: "Sehr scharfen Kaffee bestellen", correct: false },
+                        { text: "Nach der Toilette fragen", correct: false }
+                    ]
+                },
+                {
+                    title: "Unterwegs & Orientierung",
+                    context: "Du suchst nach bestimmten Orten oder möchtest wissen wohin die Reise geht.",
+                    getLines: () => {
+                        let go = vocabs.find(v => v.meaning.toLowerCase().includes("gehen") || v.meaning.toLowerCase().includes("fahren")) || { thai: "ไป", translit: "bpai", meaning: "gehen" };
+                        let place = vocabs.find(v => v.meaning.toLowerCase().includes("hotel") || v.meaning.toLowerCase().includes("flughafen")) || { thai: "โรงแรม", translit: "roong-rɛɛm", meaning: "Hotel" };
+                        let wc = vocabs.find(v => v.meaning.toLowerCase().includes("toilette") || v.meaning.toLowerCase().includes("wc")) || { thai: "ห้องน้ำ", translit: "hɔ̂ng-náam", meaning: "Toilette" };
+                        return [
+                            { speaker: "Du", thai: `ขอ${wc.thai}อยู่ที่ไหน`, translit: `kǎw ${wc.translit} yùù thài nài`, meaning: `Wo ist die ${wc.meaning}?` },
+                            { speaker: "Passant", thai: "ไปทางโน้นครับ", translit: `bpai thaang nóon kráp`, meaning: "Gehen Sie dorthin." },
+                            { speaker: "Du", thai: `เราจะ${go.thai} ${place.thai}`, translit: `rao jà ${go.translit} ${place.translit}`, meaning: `Wir ${go.meaning} zum ${place.meaning}.` }
+                        ];
+                    },
+                    question: "Worüber sprechen die Personen in diesem Szenario?",
+                    options: [
+                        { text: "Suche nach Sanitäranlagen und Weg zum Ziel", correct: true },
+                        { text: "Bestellung von thailändischen Früchten", correct: false },
+                        { text: "Gespräch über Familienmitglieder", correct: false }
+                    ]
+                },
+                {
+                    title: "Freunde & Begrüßung",
+                    context: "Du triffst Bekannte und erkundigst dich nach ihrem Wohlbefinden.",
+                    getLines: () => {
+                        let friend = vocabs.find(v => v.meaning.toLowerCase().includes("freund")) || { thai: "เพื่อน", translit: "phûan", meaning: "Freund" };
+                        let well = vocabs.find(v => v.meaning.toLowerCase().includes("gut") || v.meaning.toLowerCase().includes("gut")) || { thai: "สบายดี", translit: "sà-baai-dee", meaning: "gut" };
+                        return [
+                            { speaker: "Bekannter", thai: `สวัสดีครับคุณ${friend.thai}`, translit: `sà-wàt-dee kráp khun ${friend.translit}`, meaning: `Hallo mein ${friend.meaning}!` },
+                            { speaker: "Du", thai: `${well.thai} ขอบคุณครับ`, translit: `${well.translit} kàwp-kun kráp`, meaning: `Mir geht es ${well.meaning}, danke.` },
+                            { speaker: "Bekannter", thai: "ดีมากครับ", translit: "dee mâak kráp", meaning: "Sehr gut!" }
+                        ];
+                    },
+                    question: "Wie wird das Gespräch begonnen?",
+                    options: [
+                        { text: "Freundliche Begrüßung und wie es einem geht", correct: true },
+                        { text: "Verhandlung über den Preis von Waren", correct: false },
+                        { text: "Beschwerde über das kalte Wetter", correct: false }
+                    ]
+                }
+            ];
+
+            // Wähle basierend auf ID oder Zufall ein dynamisches Szenario aus
+            let chosen = scenarios[dialogId % scenarios.length];
+            return {
+                title: chosen.title,
+                context: chosen.context,
+                lines: chosen.getLines(),
+                question: chosen.question,
+                options: chosen.options
+            };
+        }
 
         const toneDetails = {
             0: { name: "Mittelton (Mid)", path: "M 10 35 L 90 35" },
@@ -832,10 +913,10 @@
             let stationList = [
                 { id: 1, title: "Urlaub & Alltag", icon: "✈️", type: "lesson", lessonId: 1 },
                 { id: 2, title: "Essen & Restaurant", icon: "🍲", type: "lesson", lessonId: 2 },
-                { id: 3, title: "Hör-Dialog 1", icon: "🎧", type: "dialog", dialogId: 0 },
+                { id: 3, title: "Praxis-Dialog 1", icon: "🎧", type: "dialog", dialogId: 0 },
                 { id: 4, title: "Freunde & Familie", icon: "💬", type: "lesson", lessonId: 3 },
                 { id: 5, title: "Transport & Weg", icon: "🚗", type: "lesson", lessonId: 4 },
-                { id: 6, title: "Hör-Dialog 2", icon: "🎧", type: "dialog", dialogId: 1 }
+                { id: 6, title: "Praxis-Dialog 2", icon: "🎧", type: "dialog", dialogId: 1 }
             ];
 
             stationList.forEach((station, index) => {
@@ -891,18 +972,18 @@
             let html = `<div style="margin-bottom: 15px; text-align: center;">
                 <h3 style="color: #38bdf8; margin-bottom: 5px;">🔤 Thailändisches Alphabet & Eselsbrücken</h3>
                 <p style="color: #94a3b8; font-size: 0.85rem;">Tippe auf einen Buchstaben für das interaktive Buchstaben-Studio.</p>
-            </div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">`;
+            </div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; width:100%;">`;
 
             letters.forEach((item, idx) => {
                 let classColor = item.class === 'high' ? '#f43f5e' : (item.class === 'low' ? '#38bdf8' : '#eab308');
-                html += `<div class="card" onclick="openLetterStudio(${idx})" style="padding: 15px; text-align: center; border-bottom: 3px solid ${classColor}; background: #1e293b; border-radius: 12px; margin-bottom:0; cursor:pointer;">
+                html += `<div class="card" onclick="openLetterStudio(${idx})" style="padding: 15px; text-align: center; border-bottom: 3px solid ${classColor}; background: #1e293b; border-radius: 12px; margin-bottom:0; cursor:pointer; display:flex !important; flex-direction:column !important;">
                     <div class="chineasy-graphic">
                         <span style="font-size: 2.2rem; position: absolute; z-index: 2; color: #f8fafc; font-weight: bold; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">${item.char}</span>
                         <span style="font-size: 3rem; position: absolute; z-index: 1; opacity: 0.4;">${item.graphic}</span>
                     </div>
                     <div style="font-size: 0.9rem; font-weight: bold; color: #38bdf8; margin-top: 5px;">${item.name}</div>
                     <div style="font-size: 0.75rem; color: #94a3b8; margin: 2px 0;">${item.meaning}</div>
-                    <div style="background: #0f172a; padding: 8px; border-radius: 8px; font-size: 0.75rem; color: #cbd5e1; margin-top: 6px;">💡 ${item.mnem}</div>
+                    <div style="background: #0f172a; padding: 8px; border-radius: 8px; font-size: 0.75rem; color: #cbd5e1; margin-top: 6px; width:100%; box-sizing:border-box;">💡 ${item.mnem}</div>
                 </div>`;
             });
             html += `</div>`;
@@ -916,21 +997,23 @@
 
             const container = document.getElementById('card-content-studio');
             container.innerHTML = `
-                <div style="font-size: 0.8rem; color: var(--accent); text-transform: uppercase;">Chineasy & Schreib-Training</div>
-                <div class="chineasy-graphic" style="width: 110px; height: 110px; margin: 15px auto;">
-                    <span style="font-size: 3rem; position: absolute; z-index: 2; color: #f8fafc; font-weight: bold;">${l.char}</span>
-                    <span style="font-size: 4rem; position: absolute; z-index: 1; opacity: 0.3;">${l.graphic}</span>
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--accent); text-transform: uppercase;">Chineasy & Schreib-Training</div>
+                    <div class="chineasy-graphic" style="width: 110px; height: 110px; margin: 15px auto;">
+                        <span style="font-size: 3rem; position: absolute; z-index: 2; color: #f8fafc; font-weight: bold;">${l.char}</span>
+                        <span style="font-size: 4rem; position: absolute; z-index: 1; opacity: 0.3;">${l.graphic}</span>
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: bold; color: #f8fafc; text-align:center;">${l.name}</div>
+                    <div style="font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; text-align:center;">Bedeutung: ${l.meaning}</div>
+                    <div style="background: #0f172a; padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 15px; width:100%; box-sizing:border-box; text-align:center;">💡 Eselsbrücke: "${l.mnem}"</div>
                 </div>
-                <div style="font-size: 1.2rem; font-weight: bold; color: #f8fafc;">${l.name}</div>
-                <div style="font-size: 0.9rem; color: var(--muted); margin-bottom: 10px;">Bedeutung: ${l.meaning}</div>
-                <div style="background: #0f172a; padding: 10px; border-radius: 8px; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 15px; width:100%; box-sizing:border-box;">💡 Eselsbrücke: "${l.mnem}"</div>
-                
-                <div style="font-size: 0.8rem; color: #38bdf8; margin-bottom: 4px;">Zeichne den Buchstaben nach:</div>
-                <div class="canvas-container"><canvas id="studioCanvas"></canvas></div>
-                
-                <div class="btn-group">
-                    <button class="action-btn" onclick="playAudio('${l.char}')">🔊 Anhören</button>
-                    <button class="action-btn btn-primary" onclick="showToast('Buchstabe gemeistert! 🎉 +10 XP'); xp+=10; updateHUD(); switchTab('alphabet');">Fertig ➔</button>
+                <div class="card-right-side">
+                    <div style="font-size: 0.8rem; color: #38bdf8; margin-bottom: 4px;">Zeichne den Buchstaben nach:</div>
+                    <div class="canvas-container"><canvas id="studioCanvas"></canvas></div>
+                    <div class="btn-group">
+                        <button class="action-btn" onclick="playAudio('${l.char}')">🔊 Anhören</button>
+                        <button class="action-btn btn-primary" onclick="showToast('Buchstabe gemeistert! 🎉 +10 XP'); xp+=10; updateHUD(); switchTab('alphabet');">Fertig ➔</button>
+                    </div>
                 </div>
             `;
             setupStudioCanvas(l.char);
@@ -983,7 +1066,7 @@
         }
 
         function startDialogSession(dialogId) {
-            const d = dialogues[dialogId] || dialogues[0];
+            const d = generateDynamicDialog(dialogId);
             document.getElementById('dialog-sub-title').innerText = d.title;
             switchTab('dialog', true);
             
@@ -1008,17 +1091,22 @@
             d.options.forEach(opt => {
                 optionsHtml += `<button class="action-btn choice-btn" onclick="checkDialogAnswer(${opt.correct}, ${dialogId})">${opt.text}</button>`;
             });
-            container.innerHTML = `<h3 style="color:#f8fafc; margin-top:0;">${d.title}</h3>
-                <p style="font-size:0.85rem; color:#94a3b8;">${d.context}</p>
-                <div style="max-height: 220px; overflow-y: auto; width:100%; margin-bottom:10px;">${linesHtml}</div>
-                <div style="font-weight: bold; font-size: 0.9rem; margin-bottom:8px;">❓ ${d.question}</div>
-                <div style="width:100%;">${optionsHtml}</div>`;
+            container.innerHTML = `
+                <div class="card-left-side">
+                    <h3 style="color:#f8fafc; margin-top:0;">${d.title}</h3>
+                    <p style="font-size:0.85rem; color:#94a3b8;">${d.context}</p>
+                    <div style="max-height: 250px; overflow-y: auto; width:100%; margin-bottom:10px;">${linesHtml}</div>
+                </div>
+                <div class="card-right-side">
+                    <div style="font-weight: bold; font-size: 0.9rem; margin-bottom:8px;">❓ ${d.question}</div>
+                    <div style="width:100%;">${optionsHtml}</div>
+                </div>`;
         }
 
         function checkDialogAnswer(isCorrect, dialogId) {
             if (isCorrect) {
                 playSound('correct');
-                showToast("Richtig! 🎉 +30 XP", true);
+                showToast("Praxis-Test bestanden! 🎉 +30 XP", true);
                 xp += 30; updateHUD();
                 let completedDialogs = JSON.parse(localStorage.getItem('thai_quest_dialogs')) || {};
                 completedDialogs[dialogId] = true;
@@ -1106,14 +1194,19 @@
             options.forEach(opt => {
                 htmlOptions += `<button class="action-btn choice-btn" onclick="checkMnemMatch(${opt.char === targetLetter.char})" style="font-size: 1.5rem; text-align:center; padding: 12px;">${opt.char}</button>`;
             });
-            container.innerHTML = `<div style="font-size: 0.8rem; color: #38bdf8; text-transform: uppercase;">💡 Chineasy Eselsbrücke</div>
-                <div style="background: #1e293b; padding: 15px; border-radius: 12px; text-align: center; margin: 10px 0; border: 1px solid #475569; width:100%;">
-                    <div style="font-size: 3rem; margin-bottom:5px;">${targetLetter.graphic}</div>
-                    <div style="font-size: 1rem; font-weight: bold; color: #f8fafc;">${targetLetter.meaning}</div>
-                    <div style="font-size: 0.8rem; color: #38bdf8; margin-top:4px;">"${targetLetter.mnem}"</div>
+            container.innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: #38bdf8; text-transform: uppercase;">💡 Chineasy Eselsbrücke</div>
+                    <div style="background: #1e293b; padding: 15px; border-radius: 12px; text-align: center; margin: 10px 0; width:100%;">
+                        <div style="font-size: 3rem; margin-bottom:5px;">${targetLetter.graphic}</div>
+                        <div style="font-size: 1rem; font-weight: bold; color: #f8fafc;">${targetLetter.meaning}</div>
+                        <div style="font-size: 0.8rem; color: #38bdf8; margin-top:4px;">"${targetLetter.mnem}"</div>
+                    </div>
                 </div>
-                <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom:8px;">Welcher Buchstabe gehört dazu?</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width:100%;">${htmlOptions}</div>`;
+                <div class="card-right-side">
+                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom:8px;">Welcher Buchstabe gehört dazu?</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width:100%;">${htmlOptions}</div>
+                </div>`;
         }
 
         function checkMnemMatch(isCorrect) {
@@ -1127,23 +1220,33 @@
 
         function renderMixTrainCanvas(v) {
             const showTranslit = shouldShowTranslit(true);
-            document.getElementById('card-content-mix').innerHTML = `<div style="font-size: 0.8rem; color: var(--accent);">✨ Tonkurve nachzeichnen</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet (Ton-Training)</div>`}
-                <div class="canvas-container"><canvas id="mixTrainCanvas"></canvas></div>
-                <div class="btn-group"><button class="action-btn" onclick="loadRandomMixMission()">Überspringen</button><button class="action-btn btn-primary" onclick="advanceSession(15)">Richtig ➔</button></div>`;
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--accent);">✨ Tonkurve nachzeichnen</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div class="canvas-container"><canvas id="mixTrainCanvas"></canvas></div>
+                    <div class="btn-group"><button class="action-btn" onclick="loadRandomMixMission()">Überspringen</button><button class="action-btn btn-primary" onclick="advanceSession(15)">Richtig ➔</button></div>
+                </div>`;
             setupMixCanvas('mixTrainCanvas', v.tone, true, v);
         }
 
         function renderMixExamCanvas(v) {
             const showTranslit = shouldShowTranslit(true);
-            document.getElementById('card-content-mix').innerHTML = `<div style="font-size: 0.8rem; color: #ef4444;">🧠 Freies Zeichnen</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet (Prüfung)</div>`}
-                <div class="canvas-container" style="border-color: #ef4444;"><canvas id="mixExamCanvas"></canvas></div>
-                <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkMixExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>`;
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: #ef4444;">🧠 Freies Zeichnen</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div class="canvas-container" style="border-color: #ef4444;"><canvas id="mixExamCanvas"></canvas></div>
+                    <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkMixExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>
+                </div>`;
             setupMixExamCanvas('mixExamCanvas');
         }
 
@@ -1185,11 +1288,16 @@
             options.sort(() => Math.random() - 0.5);
             let htmlOptions = '';
             options.forEach(opt => { htmlOptions += `<button class="action-btn choice-btn" onclick="checkAudioMC(${opt === v.meaning})">${opt}</button>`; });
-            document.getElementById('card-content-mix').innerHTML = `<div style="font-size: 0.8rem; color: var(--xp);">👂 Was bedeutet das?</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="word-row" style="margin: 10px 0;"><button class="audio-btn" style="width:50px;height:50px;" onclick="playAudio('${v.thai}')">🔊</button></div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
-                <div style="width:100%; margin-top:10px;">${htmlOptions}</div>`;
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--xp);">👂 Was bedeutet das?</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="word-row" style="margin: 10px 0;"><button class="audio-btn" style="width:50px;height:50px;" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div style="width:100%;">${htmlOptions}</div>
+                </div>`;
         }
 
         function checkAudioMC(isCorrect) {
@@ -1206,11 +1314,16 @@
             options.forEach(t => {
                 htmlOptions += `<button class="action-btn choice-btn" onclick="checkToneMatch(${t}, ${v.tone})">${getToneCurveSvg(t)} ${toneDetails[t].name}</button>`;
             });
-            document.getElementById('card-content-mix').innerHTML = `<div style="font-size: 0.8rem; color: var(--streak);">🎯 Welcher Ton gehört dazu?</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="thai-word" style="margin:5px 0;">${v.thai}</div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet (Ton-Aufgabe)</div>`}
-                <div style="width:100%; margin-top:5px;">${htmlOptions}</div>`;
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--streak);">🎯 Welcher Ton gehört dazu?</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="thai-word" style="margin:5px 0;">${v.thai}</div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div style="width:100%;">${htmlOptions}</div>
+                </div>`;
         }
 
         function checkToneMatch(selected, correct) {
@@ -1230,10 +1343,15 @@
             options.forEach(opt => {
                 htmlEmojis += `<div onclick="checkEmojiMatch(${opt.thai === v.thai})" style="cursor:pointer; border-radius:10px; padding:10px; text-align:center; border:2px solid #475569; background:#283548;"><div style="font-size:2rem;">${getVocabEmoji(opt)}</div><div style="font-size:0.75rem; color:#f8fafc;">${opt.meaning}</div></div>`;
             });
-            document.getElementById('card-content-mix').innerHTML = `<div style="font-size: 0.8rem; color: var(--accent);">🖼️ Welches Symbol passt?</div>
-                <div class="thai-word" style="margin:5px 0;" onclick="playAudio('${v.thai}')">${v.thai}</div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:10px; width:100%;">${htmlEmojis}</div>`;
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--accent);">🖼️ Welches Symbol passt?</div>
+                    <div class="thai-word" style="margin:5px 0;" onclick="playAudio('${v.thai}')">${v.thai}</div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; width:100%;">${htmlEmojis}</div>
+                </div>`;
         }
 
         function checkEmojiMatch(isCorrect) {
@@ -1274,12 +1392,17 @@
             trainSnapped = false;
             setTimeout(() => playAudio(v.thai), 300);
             const showTranslit = shouldShowTranslit(true);
-            document.getElementById('card-content-train').innerHTML = `<div style="font-size: 0.8rem; color: #38bdf8;">🏋️ Training (Mit Ghost-Linie)</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet (Trainings-Modus)</div>`}
-                <div class="canvas-container"><canvas id="trainCanvas"></canvas></div>
-                <div class="btn-group"><button class="action-btn" onclick="clearTrainCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkTrainDrawing()">Richtig ➔</button></div>`;
+            document.getElementById('card-content-train').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: #38bdf8;">🏋️ Training (Mit Ghost-Linie)</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div class="canvas-container"><canvas id="trainCanvas"></canvas></div>
+                    <div class="btn-group"><button class="action-btn" onclick="clearTrainCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkTrainDrawing()">Richtig ➔</button></div>
+                </div>`;
             setupTrainCanvas();
         }
 
@@ -1321,12 +1444,17 @@
             const v = vocabs[currentExamIndex];
             setTimeout(() => playAudio(v.thai), 300);
             const showTranslit = shouldShowTranslit(true);
-            document.getElementById('card-content-exam').innerHTML = `<div style="font-size: 0.8rem; color: #ef4444;">🎓 Prüfung (Aus dem Gedächtnis)</div>
-                <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
-                ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet (Prüfungs-Modus)</div>`}
-                <div class="canvas-container" style="border-color: #ef4444;"><canvas id="examCanvas"></canvas></div>
-                <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>`;
+            document.getElementById('card-content-exam').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: #ef4444;">🎓 Prüfung (Aus dem Gedächtnis)</div>
+                    <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
+                    <div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                </div>
+                <div class="card-right-side">
+                    <div class="canvas-container" style="border-color: #ef4444;"><canvas id="examCanvas"></canvas></div>
+                    <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>
+                </div>`;
             setupExamCanvas();
         }
 
@@ -1357,9 +1485,7 @@
             if (examPoints.length < 5) { playSound('wrong'); showToast("Bitte zeichnen!", false); return; }
             const correctTone = vocabs[currentExamIndex].tone;
             playSound('correct'); xp += 25; showToast("Prüfung bestanden! 🎉 +25 XP", true);
-            document.getElementById('card-content-exam').innerHTML = `<div style="color: #10b981; font-size: 1.5rem; font-weight: bold;">Richtig! 🎉</div>
-                <p style="color: #38bdf8; margin: 10px 0;">Gesucht war: ${toneDetails[correctTone].name}</p>
-                <button class="action-btn btn-primary" onclick="loadExamCard()" style="width: 100%;">Nächste Frage ➔</button>`;
+            document.getElementById('card-content-exam').innerHTML = `<div style="color: #10b981; font-size: 1.5rem; font-weight: bold; text-align:center; width:100%; grid-column: span 2;">Richtig! 🎉<br><span style="color: #38bdf8; font-size: 1rem;">Gesucht war: ${toneDetails[correctTone].name}</span><br><br><button class="action-btn btn-primary" onclick="loadExamCard()" style="width: 100%; max-width:200px;">Nächste Frage ➔</button></div>`;
             updateHUD();
         }
 
