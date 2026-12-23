@@ -75,7 +75,7 @@
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding: 16px 16px 80px 16px;
+            padding: 16px 16px 175px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -427,6 +427,26 @@
         .animal-tile .animal-sub { font-size:0.72rem; color:#94a3b8; }
         .animal-option { width:100%; text-align:center; padding:12px; margin-bottom:10px; font-size:1.7rem; letter-spacing:6px; }
         .animal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:10px; width:100%; }
+        /* Weiter-Button klebt über der Bottom-Nav, kein Scrollen nötig */
+        .sticky-weiter {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+            width: calc(100% - 24px);
+            max-width: 468px;
+            z-index: 120;
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            box-sizing: border-box;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+        }
+        .sticky-weiter .action-btn { flex: 1; padding: 14px; font-size: 1.05rem; }
         .tone-feedback { margin-top:10px; padding:10px 12px; border-radius:10px; background:#0f172a; border:1px solid #334155; font-size:0.85rem; line-height:1.5; text-align:left; }
         .tone-feedback.good { border-color: var(--correct); }
         .tone-feedback.bad { border-color: var(--wrong); }
@@ -593,52 +613,52 @@
 
     <script>
         let defaultVocabs = [
-            { thai: "สวัสดี", translit: "sà-wàt-dee", meaning: "Hallo / Guten Tag", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "wàt", tone: 1 }, { t: "dee", tone: 0 }], lesson: 1, emoji: "👋" },
-            { thai: "ขอบคุณ", translit: "kàwp-kun", meaning: "Danke", tone: 1, syllables: [{ t: "kàwp", tone: 1 }, { t: "kun", tone: 0 }], lesson: 1, emoji: "🙏" },
-            { thai: "ใช่", translit: "châi", meaning: "Ja", tone: 2, syllables: [{ t: "châi", tone: 2 }], lesson: 1, emoji: "✅" },
-            { thai: "ไม่", translit: "mâi", meaning: "Nein / Nicht", tone: 2, syllables: [{ t: "mâi", tone: 2 }], lesson: 1, emoji: "❌" },
-            { thai: "ห้องน้ำ", translit: "hɔ̂ng-náam", meaning: "Toilette / WC", tone: 2, syllables: [{ t: "hɔ̂ng", tone: 2 }, { t: "náam", tone: 3 }], lesson: 1, emoji: "🚻" },
-            { thai: "เท่าไหร่", translit: "thâo-ràai", meaning: "Wieviel kostet das?", tone: 2, syllables: [{ t: "thâo", tone: 2 }, { t: "ràai", tone: 1 }], lesson: 1, emoji: "💰" },
-            { thai: "ขอโทษ", translit: "kǎw thôot", meaning: "Entschuldigung", tone: 4, syllables: [{ t: "kǎw", tone: 4 }, { t: "thôot", tone: 2 }], lesson: 1, emoji: "🙋‍♂️" },
-            { thai: "ช่วยด้วย", translit: "chûay dûay", meaning: "Hilfe!", tone: 2, syllables: [{ t: "chûay", tone: 2 }, { t: "dûay", tone: 2 }], lesson: 1, emoji: "🚨" },
-            { thai: "น้ำ", translit: "náam", meaning: "Wasser", tone: 3, syllables: [{ t: "náam", tone: 3 }], lesson: 2, emoji: "💧" },
-            { thai: "กิน", translit: "gin", meaning: "essen", tone: 0, syllables: [{ t: "gin", tone: 0 }], lesson: 2, emoji: "🍚" },
-            { thai: "หิว", translit: "hǐw", meaning: "hungrig", tone: 4, syllables: [{ t: "hǐw", tone: 4 }], lesson: 2, emoji: "😋" },
-            { thai: "อร่อย", translit: "à-rɔ̀y", meaning: "Lecker!", tone: 1, syllables: [{ t: "à", tone: 1 }, { t: "rɔ̀y", tone: 1 }], lesson: 2, emoji: "🍲" },
-            { thai: "เผ็ด", translit: "phèt", meaning: "Scharf", tone: 1, syllables: [{ t: "phèt", tone: 1 }], lesson: 2, emoji: "🔥" },
-            { thai: "ไม่เผ็ด", translit: "mâi-phèt", meaning: "Nicht scharf", tone: 2, syllables: [{ t: "mâi", tone: 2 }, { t: "phèt", tone: 1 }], lesson: 2, emoji: "🥛" },
-            { thai: "เบียร์", translit: "bia", meaning: "Bier", tone: 0, syllables: [{ t: "bia", tone: 0 }], lesson: 2, emoji: "🍺" },
-            { thai: "กาแฟ", translit: "gaa-fɛɛ", meaning: "Kaffee", tone: 0, syllables: [{ t: "gaa", tone: 0 }, { t: "fɛɛ", tone: 0 }], lesson: 2, emoji: "☕" },
-            { thai: "ผลไม้", translit: "phǒn-la-máai", meaning: "Obst / Früchte", tone: 4, syllables: [{ t: "phǒn", tone: 4 }, { t: "la", tone: 0 }, { t: "máai", tone: 3 }], lesson: 2, emoji: "🥭" },
-            { thai: "เพื่อน", translit: "phûan", meaning: "Freund / Freundin", tone: 2, syllables: [{ t: "phûan", tone: 2 }], lesson: 3, emoji: "🧑‍🤝‍🧑" },
-            { thai: "ครอบครัว", translit: "krɔ̀ːp-krūa", meaning: "Familie", tone: 1, syllables: [{ t: "krɔ̀ːp", tone: 1 }, { t: "krūa", tone: 0 }], lesson: 3, emoji: "👨‍👩‍👧‍👦" },
-            { thai: "สบายดีไหม", translit: "sà-baai-dee mǎai", meaning: "Wie geht es dir?", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "baai", tone: 0 }, { t: "dee", tone: 0 }, { t: "mǎai", tone: 4 }], lesson: 3, emoji: "💬" },
-            { thai: "สบายดี", translit: "sà-baai-dee", meaning: "Mir geht es gut", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "baai", tone: 0 }, { t: "dee", tone: 0 }], lesson: 3, emoji: "😊" },
-            { thai: "รัก", translit: "rák", meaning: "Liebe / Lieben", tone: 3, syllables: [{ t: "rák", tone: 3 }], lesson: 3, emoji: "❤️" },
-            { thai: "พ่อ", translit: "phɔ̂ɔ", meaning: "Vater", tone: 2, syllables: [{ t: "phɔ̂ɔ", tone: 2 }], lesson: 3, emoji: "👨" },
-            { thai: "แม่", translit: "mɛ̂ɛ", meaning: "Mutter", tone: 2, syllables: [{ t: "mɛ̂ɛ", tone: 2 }], lesson: 3, emoji: "👩" },
-            { thai: "รถ", translit: "rót", meaning: "Auto / Fahrzeug", tone: 3, syllables: [{ t: "rót", tone: 3 }], lesson: 4, emoji: "🚗" },
-            { thai: "บ้าน", translit: "bâan", meaning: "Haus / Zuhause", tone: 2, syllables: [{ t: "bâan", tone: 2 }], lesson: 4, emoji: "🏠" },
-            { thai: "ไป", translit: "bpai", meaning: "gehen / fahren", tone: 0, syllables: [{ t: "bpai", tone: 0 }], lesson: 4, emoji: "🚶‍♂️" },
-            { thai: "มา", translit: "maa", meaning: "kommen", tone: 0, syllables: [{ t: "maa", tone: 0 }], lesson: 4, emoji: "📍" },
-            { thai: "สนามบิน", translit: "sà-nǎam-bin", meaning: "Flughafen", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "nǎam", tone: 4 }, { t: "bin", tone: 0 }], lesson: 4, emoji: "✈️" },
-            { thai: "โรงแรม", translit: "roong-rɛɛm", meaning: "Hotel", tone: 0, syllables: [{ t: "roong", tone: 0 }, { t: "rɛɛm", tone: 0 }], lesson: 4, emoji: "🏨" },
-            { thai: "ไกล", translit: "glai", meaning: "weit", tone: 0, syllables: [{ t: "glai", tone: 0 }], lesson: 4, emoji: "🗺️" },
-            { thai: "ใกล้", translit: "glâi", meaning: "nah", tone: 2, syllables: [{ t: "glâi", tone: 2 }], lesson: 4, emoji: "📍" },
-            { thai: "หนึ่ง", n: 1, translit: "nùeng", meaning: "Eins (1)", tone: 1, syllables: [{ t: "nùeng", tone: 1 }], lesson: 5, emoji: "1️⃣" },
-            { thai: "สอง", n: 2, translit: "sɔ̌ɔng", meaning: "Zwei (2)", tone: 4, syllables: [{ t: "sɔ̌ɔng", tone: 4 }], lesson: 5, emoji: "2️⃣" },
-            { thai: "สาม", n: 3, translit: "sǎam", meaning: "Drei (3)", tone: 4, syllables: [{ t: "sǎam", tone: 4 }], lesson: 5, emoji: "3️⃣" },
-            { thai: "แพง", translit: "phɛɛng", meaning: "Teuer", tone: 0, syllables: [{ t: "phɛɛng", tone: 0 }], lesson: 5, emoji: "💎" },
-            { thai: "ถูก", translit: "thùuk", meaning: "Günstig / Billig", tone: 1, syllables: [{ t: "thùuk", tone: 1 }], lesson: 5, emoji: "🏷️" },
-            { thai: "เงิน", translit: "ngern", meaning: "Geld", tone: 0, syllables: [{ t: "ngern", tone: 0 }], lesson: 5, emoji: "💵" },
-            { thai: "แมว", translit: "mɛɛo", meaning: "Katze", tone: 0, syllables: [{ t: "mɛɛo", tone: 0 }], lesson: 6, emoji: "🐱" },
-            { thai: "หมา", translit: "mǎa", meaning: "Hund", tone: 4, syllables: [{ t: "mǎa", tone: 4 }], lesson: 6, emoji: "🐶" },
-            { thai: "ช้าง", translit: "cháang", meaning: "Elefant", tone: 3, syllables: [{ t: "cháang", tone: 3 }], lesson: 6, emoji: "🐘" },
-            { thai: "วัน", translit: "wan", meaning: "Tag", tone: 0, syllables: [{ t: "wan", tone: 0 }], lesson: 6, emoji: "☀️" },
-            { thai: "คืน", translit: "khuun", meaning: "Nacht", tone: 0, syllables: [{ t: "khuun", tone: 0 }], lesson: 6, emoji: "🌙" },
-            { thai: "ร้อน", translit: "rɔ́ɔn", meaning: "Heiß", tone: 3, syllables: [{ t: "rɔ́ɔn", tone: 3 }], lesson: 6, emoji: "🌡️" },
-            { thai: "หนาว", translit: "nǎao", meaning: "Kalt", tone: 4, syllables: [{ t: "nǎao", tone: 4 }], lesson: 6, emoji: "❄️" },
-            { thai: "สวย", translit: "suǎy", meaning: "Schön / Hübsch", tone: 4, syllables: [{ t: "suǎy", tone: 4 }], lesson: 6, emoji: "✨" }
+            { thai: "สวัสดี", translit: "sà-wàt-dee", meaning: "Hallo / Guten Tag", tone: 1, syllables: [{ t: "sà", tone: 1, e: null }, { t: "wàt", tone: 1, e: null }, { t: "dee", tone: 0, e: "👍" }], lesson: 1, emoji: "👋" },
+            { thai: "ขอบคุณ", translit: "kàwp-kun", meaning: "Danke", tone: 1, syllables: [{ t: "kàwp", tone: 1, e: "🙏" }, { t: "kun", tone: 0, e: "💛" }], lesson: 1, emoji: "🙏" },
+            { thai: "ใช่", translit: "châi", meaning: "Ja", tone: 2, syllables: [{ t: "châi", tone: 2, e: "✅" }], lesson: 1, emoji: "✅" },
+            { thai: "ไม่", translit: "mâi", meaning: "Nein / Nicht", tone: 2, syllables: [{ t: "mâi", tone: 2, e: "❌" }], lesson: 1, emoji: "❌" },
+            { thai: "ห้องน้ำ", translit: "hɔ̂ng-náam", meaning: "Toilette / WC", tone: 2, syllables: [{ t: "hɔ̂ng", tone: 2, e: "🚪" }, { t: "náam", tone: 3, e: "💧" }], lesson: 1, emoji: "🚻" },
+            { thai: "เท่าไหร่", translit: "thâo-ràai", meaning: "Wieviel kostet das?", tone: 2, syllables: [{ t: "thâo", tone: 2, e: "⚖️" }, { t: "ràai", tone: 1, e: "❓" }], lesson: 1, emoji: "💰" },
+            { thai: "ขอโทษ", translit: "kǎw thôot", meaning: "Entschuldigung", tone: 4, syllables: [{ t: "kǎw", tone: 4, e: "🙏" }, { t: "thôot", tone: 2, e: "⚠️" }], lesson: 1, emoji: "🙋‍♂️" },
+            { thai: "ช่วยด้วย", translit: "chûay dûay", meaning: "Hilfe!", tone: 2, syllables: [{ t: "chûay", tone: 2, e: "🛟" }, { t: "dûay", tone: 2, e: "🤝" }], lesson: 1, emoji: "🚨" },
+            { thai: "น้ำ", translit: "náam", meaning: "Wasser", tone: 3, syllables: [{ t: "náam", tone: 3, e: "💧" }], lesson: 2, emoji: "💧" },
+            { thai: "กิน", translit: "gin", meaning: "essen", tone: 0, syllables: [{ t: "gin", tone: 0, e: "🍚" }], lesson: 2, emoji: "🍚" },
+            { thai: "หิว", translit: "hǐw", meaning: "hungrig", tone: 4, syllables: [{ t: "hǐw", tone: 4, e: "😋" }], lesson: 2, emoji: "😋" },
+            { thai: "อร่อย", translit: "à-rɔ̀y", meaning: "Lecker!", tone: 1, syllables: [{ t: "à", tone: 1, e: null }, { t: "rɔ̀y", tone: 1, e: "🍲" }], lesson: 2, emoji: "🍲" },
+            { thai: "เผ็ด", translit: "phèt", meaning: "Scharf", tone: 1, syllables: [{ t: "phèt", tone: 1, e: "🌶️" }], lesson: 2, emoji: "🌶️" },
+            { thai: "ไม่เผ็ด", translit: "mâi-phèt", meaning: "Nicht scharf", tone: 2, syllables: [{ t: "mâi", tone: 2, e: "❌" }, { t: "phèt", tone: 1, e: "🌶️" }], lesson: 2, emoji: "🥛" },
+            { thai: "เบียร์", translit: "bia", meaning: "Bier", tone: 0, syllables: [{ t: "bia", tone: 0, e: "🍺" }], lesson: 2, emoji: "🍺" },
+            { thai: "กาแฟ", translit: "gaa-fɛɛ", meaning: "Kaffee", tone: 0, syllables: [{ t: "gaa", tone: 0, e: null }, { t: "fɛɛ", tone: 0, e: null }], lesson: 2, emoji: "☕" },
+            { thai: "ผลไม้", translit: "phǒn-la-máai", meaning: "Obst / Früchte", tone: 4, syllables: [{ t: "phǒn", tone: 4, e: "🍎" }, { t: "la", tone: 0, e: null }, { t: "máai", tone: 3, e: "🌳" }], lesson: 2, emoji: "🥭" },
+            { thai: "เพื่อน", translit: "phûan", meaning: "Freund / Freundin", tone: 2, syllables: [{ t: "phûan", tone: 2, e: "👥" }], lesson: 3, emoji: "🧑‍🤝‍🧑" },
+            { thai: "ครอบครัว", translit: "krɔ̀ːp-krūa", meaning: "Familie", tone: 1, syllables: [{ t: "krɔ̀ːp", tone: 1, e: null }, { t: "krūa", tone: 0, e: null }], lesson: 3, emoji: "👨‍👩‍👧‍👦" },
+            { thai: "สบายดีไหม", translit: "sà-baai-dee mǎai", meaning: "Wie geht es dir?", tone: 1, syllables: [{ t: "sà", tone: 1, e: null }, { t: "baai", tone: 0, e: "😌" }, { t: "dee", tone: 0, e: "👍" }, { t: "mǎai", tone: 4, e: "❓" }], lesson: 3, emoji: "💬" },
+            { thai: "สบายดี", translit: "sà-baai-dee", meaning: "Mir geht es gut", tone: 1, syllables: [{ t: "sà", tone: 1, e: null }, { t: "baai", tone: 0, e: "😌" }, { t: "dee", tone: 0, e: "👍" }], lesson: 3, emoji: "😊" },
+            { thai: "รัก", translit: "rák", meaning: "Liebe / Lieben", tone: 3, syllables: [{ t: "rák", tone: 3, e: "❤️" }], lesson: 3, emoji: "❤️" },
+            { thai: "พ่อ", translit: "phɔ̂ɔ", meaning: "Vater", tone: 2, syllables: [{ t: "phɔ̂ɔ", tone: 2, e: "👨" }], lesson: 3, emoji: "👨" },
+            { thai: "แม่", translit: "mɛ̂ɛ", meaning: "Mutter", tone: 2, syllables: [{ t: "mɛ̂ɛ", tone: 2, e: "👩" }], lesson: 3, emoji: "👩" },
+            { thai: "รถ", translit: "rót", meaning: "Auto / Fahrzeug", tone: 3, syllables: [{ t: "rót", tone: 3, e: "🚗" }], lesson: 4, emoji: "🚗" },
+            { thai: "บ้าน", translit: "bâan", meaning: "Haus / Zuhause", tone: 2, syllables: [{ t: "bâan", tone: 2, e: "🏠" }], lesson: 4, emoji: "🏠" },
+            { thai: "ไป", translit: "bpai", meaning: "gehen / fahren", tone: 0, syllables: [{ t: "bpai", tone: 0, e: "🚶" }], lesson: 4, emoji: "🚶‍♂️" },
+            { thai: "มา", translit: "maa", meaning: "kommen", tone: 0, syllables: [{ t: "maa", tone: 0, e: "🏃" }], lesson: 4, emoji: "🏃" },
+            { thai: "สนามบิน", translit: "sà-nǎam-bin", meaning: "Flughafen", tone: 1, syllables: [{ t: "sà", tone: 1, e: null }, { t: "nǎam", tone: 4, e: "🏟️" }, { t: "bin", tone: 0, e: "✈️" }], lesson: 4, emoji: "✈️" },
+            { thai: "โรงแรม", translit: "roong-rɛɛm", meaning: "Hotel", tone: 0, syllables: [{ t: "roong", tone: 0, e: "🏢" }, { t: "rɛɛm", tone: 0, e: "🌙" }], lesson: 4, emoji: "🏨" },
+            { thai: "ไกล", translit: "glai", meaning: "weit", tone: 0, syllables: [{ t: "glai", tone: 0, e: "🗺️" }], lesson: 4, emoji: "🗺️" },
+            { thai: "ใกล้", translit: "glâi", meaning: "nah", tone: 2, syllables: [{ t: "glâi", tone: 2, e: "📍" }], lesson: 4, emoji: "📍" },
+            { thai: "หนึ่ง", n: 1, translit: "nùeng", meaning: "Eins (1)", tone: 1, syllables: [{ t: "nùeng", tone: 1, e: "1️⃣" }], lesson: 5, emoji: "1️⃣" },
+            { thai: "สอง", n: 2, translit: "sɔ̌ɔng", meaning: "Zwei (2)", tone: 4, syllables: [{ t: "sɔ̌ɔng", tone: 4, e: "2️⃣" }], lesson: 5, emoji: "2️⃣" },
+            { thai: "สาม", n: 3, translit: "sǎam", meaning: "Drei (3)", tone: 4, syllables: [{ t: "sǎam", tone: 4, e: "3️⃣" }], lesson: 5, emoji: "3️⃣" },
+            { thai: "แพง", translit: "phɛɛng", meaning: "Teuer", tone: 0, syllables: [{ t: "phɛɛng", tone: 0, e: "💎" }], lesson: 5, emoji: "💎" },
+            { thai: "ถูก", translit: "thùuk", meaning: "Günstig / Billig", tone: 1, syllables: [{ t: "thùuk", tone: 1, e: "🏷️" }], lesson: 5, emoji: "🏷️" },
+            { thai: "เงิน", translit: "ngern", meaning: "Geld", tone: 0, syllables: [{ t: "ngern", tone: 0, e: "💵" }], lesson: 5, emoji: "💵" },
+            { thai: "แมว", translit: "mɛɛo", meaning: "Katze", tone: 0, syllables: [{ t: "mɛɛo", tone: 0, e: "🐱" }], lesson: 6, emoji: "🐱" },
+            { thai: "หมา", translit: "mǎa", meaning: "Hund", tone: 4, syllables: [{ t: "mǎa", tone: 4, e: "🐶" }], lesson: 6, emoji: "🐶" },
+            { thai: "ช้าง", translit: "cháang", meaning: "Elefant", tone: 3, syllables: [{ t: "cháang", tone: 3, e: "🐘" }], lesson: 6, emoji: "🐘" },
+            { thai: "วัน", translit: "wan", meaning: "Tag", tone: 0, syllables: [{ t: "wan", tone: 0, e: "☀️" }], lesson: 6, emoji: "☀️" },
+            { thai: "คืน", translit: "khuun", meaning: "Nacht", tone: 0, syllables: [{ t: "khuun", tone: 0, e: "🌙" }], lesson: 6, emoji: "🌙" },
+            { thai: "ร้อน", translit: "rɔ́ɔn", meaning: "Heiß", tone: 3, syllables: [{ t: "rɔ́ɔn", tone: 3, e: "🌡️" }], lesson: 6, emoji: "🌡️" },
+            { thai: "หนาว", translit: "nǎao", meaning: "Kalt", tone: 4, syllables: [{ t: "nǎao", tone: 4, e: "❄️" }], lesson: 6, emoji: "❄️" },
+            { thai: "สวย", translit: "suǎy", meaning: "Schön / Hübsch", tone: 4, syllables: [{ t: "suǎy", tone: 4, e: "✨" }], lesson: 6, emoji: "✨" }
         ];
 
         let defaultLetters = [
@@ -652,7 +672,7 @@
 
         // Daten-Versionierung: Korrekturen am Grundwortschatz erreichen auch
         // Geräte mit altem localStorage-Stand. Eigene Wörter bleiben erhalten.
-        const VOCAB_DATA_VERSION = 2;
+        const VOCAB_DATA_VERSION = 3;
         let vocabs = JSON.parse(localStorage.getItem('thai_quest_vocabs'));
         if (!vocabs || !Array.isArray(vocabs) || vocabs.length === 0) {
             vocabs = defaultVocabs;
@@ -1081,7 +1101,7 @@
 
         // ===== Lehrplan: ein Knoten nach dem anderen, ein Knoten pro Tag reicht =====
         const CURRICULUM = [
-            { id: 'start-1',     title: 'Erste Töne & Tiere',      icon: '🐾', profile: 'start' },
+            { id: 'start-1',     title: 'Erste Töne & Bilder',     icon: '🖼️', profile: 'start' },
             { id: 'start-2',     title: 'Silben zusammensetzen',   icon: '🧩', profile: 'build' },
             { id: 'lektion-1',   title: 'Urlaub & Alltag',         icon: '👋', profile: 'theme', lessonId: 1 },
             { id: 'dialog-1',    title: 'Im Restaurant',           icon: '🎧', profile: 'dialog', lessonId: 2, dialogId: 0 },
@@ -1276,11 +1296,12 @@
         }
 
 
-        // ===== Ton-Tiere: ein Tier pro Ton, als Ankerwort gelernt =====
-        // Das Tier steht für den TON der Silbe, nicht für den Buchstaben.
-        // Alphabet und Konsonantenklassen bleiben ein eigenes Thema.
+        // ===== Ton-Bilder: ein Ankerwort pro Ton, Bild passt zur Bedeutung =====
+        // Zwei Ebenen, nicht vermischen: Das große Emoji zeigt die BEDEUTUNG
+        // der Silbe/des Worts, die kleine Kurve darunter den TON.
+        // Die fünf Ankerwörter machen den Ton hörbar und merkbar.
         const TONE_ANIMALS = {
-            0: { emoji: '🐱', thai: 'แมว', translit: 'mɛɛo', meaning: 'Katze' },
+            0: { emoji: '🏃', thai: 'มา', translit: 'maa', meaning: 'kommen' },
             1: { emoji: '🐔', thai: 'ไก่', translit: 'kài', meaning: 'Huhn' },
             2: { emoji: '🦐', thai: 'กุ้ง', translit: 'kûng', meaning: 'Garnele' },
             3: { emoji: '🐴', thai: 'ม้า', translit: 'máa', meaning: 'Pferd' },
@@ -1293,14 +1314,14 @@
             { thai: 'หมา', translit: 'mǎa', meaning: 'Hund', tone: 4 }
         ];
 
-        function animalComboHtml(syllables, showLabels = false) {
+        function animalComboHtml(syllables, showLabels = false, wordEmoji = null) {
             return `<span class="animal-row">` + syllables.map(sy => {
-                const a = TONE_ANIMALS[sy.tone];
-                return `<span class="animal-tile"><span class="animal-emoji">${a.emoji}</span>${showLabels ? `<span class="animal-sub">${sy.t} · ${toneDetails[sy.tone].short}</span>` : ''}</span>`;
+                const pic = sy.e || wordEmoji || '💬';
+                return `<span class="animal-tile"><span class="animal-emoji">${pic}</span>${syllableCurveSvg([{ t: sy.t, tone: sy.tone }], 64, 30)}${showLabels ? `<span class="animal-sub">${sy.t} · ${toneDetails[sy.tone].short}</span>` : ''}</span>`;
             }).join('') + `</span>`;
         }
-        function animalComboText(syllables) {
-            return syllables.map(sy => TONE_ANIMALS[sy.tone].emoji).join(' ');
+        function animalComboText(syllables, wordEmoji = null) {
+            return syllables.map(sy => (sy.e || wordEmoji || '💬') + ' ' + toneDetails[sy.tone].short).join(' · ');
         }
         // Falsche Kombis unterscheiden sich in genau einer Silbe
         function animalComboOptions(syllables, count = 3) {
@@ -1310,7 +1331,7 @@
             while (options.length < count && guard++ < 60) {
                 const idx = Math.floor(Math.random() * syllables.length);
                 const wrongTone = pickDistractorTone(syllables[idx].tone);
-                const variant = syllables.map((sy, i) => i === idx ? { t: sy.t, tone: wrongTone } : sy);
+                const variant = syllables.map((sy, i) => i === idx ? { t: sy.t, tone: wrongTone, e: sy.e } : sy);
                 const key = variant.map(sy => sy.tone).join(',');
                 if (seen.has(key)) continue;
                 seen.add(key);
@@ -1346,7 +1367,7 @@
                 : part === 'combo' ? allSteps.slice(6)
                 : allSteps;
             animalSession = { step: 0, xp: 0, answered: false, steps: partSteps };
-            document.getElementById('mix-sub-title').innerText = "🐾 Ton-Tiere: Silben & Betonung";
+            document.getElementById('mix-sub-title').innerText = "🖼️ Ton-Bilder: Silben & Betonung";
             switchTab('mix', true);
         }
 
@@ -1390,7 +1411,7 @@
             playSound(isCorrect ? 'correct' : 'wrong');
             const fb = document.getElementById('animal-feedback');
             if (fb) fb.innerHTML = `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig!' + (xpGain ? ' +' + xpGain + ' XP' : '') : 'Knapp daneben.'}<br>${explanationHtml}</div>
-                <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Weiter ➔</button></div>`;
+                <div class="sticky-weiter"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Weiter ➔</button></div>`;
         }
         function checkAnimalChoice(isCorrect, explanationHtml, xpGain, btn) {
             if (!animalSession || animalSession.answered) return;
@@ -1418,12 +1439,12 @@
                 }).join('');
                 container.innerHTML = `
                     <div style="width:100%; grid-column: span 2;">
-                        <div style="font-size:0.85rem; color:var(--accent);">🐾 Fünf Tiere, fünf Töne</div>
-                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Jeder Ton bekommt ein Tier, dessen Name genau so betont wird.
-                        Lern zuerst die Tiere als Vokabeln. Danach steht das Tier für den Ton einer Silbe:
-                        Ein Wort wird zur Tier-Kombination, eine Silbe pro Tier.</p>
+                        <div style="font-size:0.85rem; color:var(--accent);">🖼️ Fünf Ankerwörter, fünf Töne</div>
+                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Jeder Ton bekommt ein Ankerwort, dessen Bild zu seiner Bedeutung passt
+                        und das genau so betont wird: 🏃 kommen ist flach wie der Mittelton.
+                        Merk dir: Das große Bild zeigt die Bedeutung, die kleine Kurve darunter den Ton.</p>
                         <div class="animal-grid">${cards}</div>
-                        <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Verstanden, weiter ➔</button></div>
+                        <div class="sticky-weiter"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Verstanden, weiter ➔</button></div>
                     </div>`;
                 return;
             }
@@ -1444,9 +1465,9 @@
                         <div style="font-size:0.85rem; color:var(--accent);">🎯 Dieselbe Silbe, drei Töne</div>
                         <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Alle drei klingen wie „ma“, nur die Betonung ändert die Bedeutung:
                         kommen, Pferd, Hund. Hör sie dir im Wechsel an, bis du den Unterschied spürst.
-                        Das Tier daneben ist ab jetzt dein Zeichen für diesen Ton.</p>
+                        Das Bild daneben passt zur Bedeutung, die Kurve zeigt den Ton.</p>
                         <div class="animal-grid">${cards}</div>
-                        <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Jetzt abfragen ➔</button></div>
+                        <div class="sticky-weiter"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Jetzt abfragen ➔</button></div>
                     </div>`;
                 return;
             }
@@ -1457,7 +1478,7 @@
                     `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${tone === st.tone}, 'Das war ${a.thai} (${a.translit}, ${a.meaning}), ${toneDetails[st.tone].short}ton = ${a.emoji}.', 10, this)">${TONE_ANIMALS[tone].emoji}</button>`).join('');
                 container.innerHTML = `
                     <div class="card-left-side">
-                        <div style="font-size:0.85rem; color:var(--accent);">👂 Welches Ton-Tier hörst du?</div>
+                        <div style="font-size:0.85rem; color:var(--accent);">👂 Welches Ankerwort hörst du?</div>
                         <div class="btn-group" style="justify-content:center; margin-top:14px;">
                             <button class="action-btn btn-primary" onclick="playAudio('${a.thai}')">🔊 Nochmal hören</button>
                             <button class="action-btn" onclick="playAudio('${a.thai}', 0.55)">🐢 Langsam</button>
@@ -1489,14 +1510,14 @@
             if (st.type === 'word_combo' || st.type === 'hear_combo') {
                 const v = st.vocab, syllables = getSyllables(v);
                 const options = animalComboOptions(syllables, 3).map(opt =>
-                    `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${opt.correct}, '${v.thai} (${v.translit}, ${v.meaning}) ist ${animalComboText(syllables)}: ${syllables.map(sy => sy.t + ' ' + toneDetails[sy.tone].short).join(', ')}.', 15, this)">${animalComboText(opt.syllables)}</button>`).join('');
+                    `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${opt.correct}, '${v.thai} (${v.translit}, ${v.meaning}): ${syllables.map(sy => sy.t + ' ' + toneDetails[sy.tone].short).join(', ')}.', 15, this)">${animalComboHtml(opt.syllables, false, getVocabEmoji(v))}</button>`).join('');
                 const hear = st.type === 'hear_combo';
                 container.innerHTML = `
                     <div class="card-left-side">
-                        <div style="font-size:0.85rem; color:var(--accent);">${hear ? '👂 Welche Tier-Kombi hörst du?' : '🧩 Welche Tier-Kombi gehört zum Wort?'}</div>
+                        <div style="font-size:0.85rem; color:var(--accent);">${hear ? '👂 Welche Bild-Kombi + Töne hörst du?' : '🧩 Welche Bild-Kombi + Töne gehört zum Wort?'}</div>
                         ${hear
                             ? `<div class="btn-group" style="justify-content:center; margin-top:14px;"><button class="action-btn btn-primary" onclick="playAudio('${v.thai}')">🔊 Nochmal hören</button><button class="action-btn" onclick="playAudio('${v.thai}', 0.55)">🐢 Langsam</button></div>`
-                            : `<div class="vocab-emoji-card">${getVocabEmoji(v)}</div><div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning} · eine Silbe, ein Tier</div>`}
+                            : `<div class="vocab-emoji-card">${getVocabEmoji(v)}</div><div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning} · Bild = Bedeutung, Kurve = Ton</div>`}
                     </div>
                     <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
                 setTimeout(() => playAudio(v.thai), 350);
@@ -1506,12 +1527,12 @@
             if (st.type === 'combo_curve') {
                 const v = st.vocab, syllables = getSyllables(v);
                 const options = animalComboOptions(syllables, 3).map(opt =>
-                    `<button class="action-btn choice-btn ear-option" onclick="checkAnimalChoice(${opt.correct}, '${animalComboText(syllables)} heißt ${syllables.map(sy => toneDetails[sy.tone].short).join(' + ')}, wie in ${v.thai} (${v.translit}, ${v.meaning}).', 15, this)">${syllableCurveSvg(opt.syllables, 220, 72)}</button>`).join('');
+                    `<button class="action-btn choice-btn ear-option" onclick="checkAnimalChoice(${opt.correct}, 'Die Töne sind ${syllables.map(sy => toneDetails[sy.tone].short).join(' + ')}, wie in ${v.thai} (${v.translit}, ${v.meaning}).', 15, this)">${syllableCurveSvg(opt.syllables, 220, 72)}</button>`).join('');
                 container.innerHTML = `
                     <div class="card-left-side">
-                        <div style="font-size:0.85rem; color:var(--accent);">📈 Welche Kurve machen die Tiere?</div>
-                        <div style="margin:16px 0;">${animalComboHtml(syllables)}</div>
-                        <div style="color:#94a3b8; font-size:0.85rem;">Jedes Tier ist eine Silbe mit seinem Ton.</div>
+                        <div style="font-size:0.85rem; color:var(--accent);">📈 Welche Tonkurve gehört zur Bild-Kombi?</div>
+                        <div style="margin:16px 0;">${animalComboHtml(syllables, false, getVocabEmoji(v))}</div>
+                        <div style="color:#94a3b8; font-size:0.85rem;">Bild = Bedeutung der Silbe, Kurve = ihr Ton.</div>
                     </div>
                     <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
                 return;
@@ -1522,12 +1543,15 @@
                 container.innerHTML = `
                     <div style="width:100%; grid-column: span 2; text-align:center;">
                         <div style="font-size:0.85rem; color:var(--accent);">✨ Vorschau-Wort</div>
+                        <div style="font-size:3rem;">${getVocabEmoji(v)}</div>
                         <div class="thai-word" style="font-size:2.4rem; margin:10px 0;">${v.thai}</div>
                         <div class="translit">${v.translit} · ${v.meaning}</div>
-                        <div style="margin:16px 0;">${animalComboHtml(syllables, true)}</div>
-                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Drei Silben, drei Tiere: ${syllables.map(sy => TONE_ANIMALS[sy.tone].emoji + ' ' + sy.t).join(' · ')}.
-                        Sprich es mit den Tieren im Kopf nach. Gleich hörst du es ohne Schrift und wählst nur die Kombi.</p>
-                        <div class="btn-group" style="justify-content:center;">
+                        <div style="margin:16px 0;">${animalComboHtml(syllables, true, getVocabEmoji(v))}</div>
+                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">${getVocabEmoji(v)} ist das Bild fürs ganze Wort.
+                        Die einzelnen Silben haben keine eigene Bedeutung, darum steht unter jeder nur ihre Tonkurve:
+                        ${syllables.map(sy => sy.t + ' ' + toneDetails[sy.tone].short).join(' · ')}.
+                        Gleich hörst du es ohne Schrift und wählst Bild + Töne.</p>
+                        <div class="sticky-weiter">
                             <button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button>
                             <button class="action-btn btn-primary" onclick="nextAnimalStep()">Bereit ➔</button>
                         </div>
@@ -1854,7 +1878,7 @@
                 `<div class="thai-word" style="font-size:1.6rem;">${v.thai}</div><div class="translit">${v.translit}</div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning}</div>`;
             document.getElementById('ear-feedback').innerHTML =
                 `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig gehört! +15 XP' : 'Knapp daneben.'}<br>Silbe „${focus.t}“ ist <b>${toneDetails[earState.targetTone].short}</b>, nicht ${toneDetails[earState.distractorTone].short}.</div>
-                 <div class="btn-group"><button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button><button class="action-btn btn-primary" onclick="advanceSession(${isCorrect ? 15 : 0})">Weiter ➔</button></div>`;
+                 <div class="sticky-weiter"><button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button><button class="action-btn btn-primary" onclick="advanceSession(${isCorrect ? 15 : 0})">Weiter ➔</button></div>`;
         }
 
         function renderMixTrainCanvas(v) {
@@ -1908,7 +1932,7 @@
             const fb = document.getElementById('mix-feedback');
             if (fb) fb.innerHTML = `<div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? `<div>+${xpGain} XP</div>` : ''}</div>`;
             const group = document.getElementById('mix-btn-group');
-            if (group) group.innerHTML = `${result.allCorrect ? '' : `<button class="action-btn" onclick="${kind === 'exam' ? 'renderMixExamCanvas(currentMixVocab)' : 'renderMixTrainCanvas(currentMixVocab)'}">Nochmal versuchen</button>`}<button class="action-btn btn-primary" onclick="advanceSession(${xpGain})">Weiter ➔</button>`;
+            if (group) { group.className = 'sticky-weiter'; group.innerHTML = `${result.allCorrect ? '' : `<button class="action-btn" onclick="${kind === 'exam' ? 'renderMixExamCanvas(currentMixVocab)' : 'renderMixTrainCanvas(currentMixVocab)'}">Nochmal versuchen</button>`}<button class="action-btn btn-primary" onclick="advanceSession(${xpGain})">Weiter ➔</button>`; }
             playAudio(v.thai);
         }
 
