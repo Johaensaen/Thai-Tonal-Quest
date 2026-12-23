@@ -420,6 +420,21 @@
             margin-bottom: 15px;
             overflow: hidden;
         }
+
+        .animal-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+        .animal-tile { display:flex; flex-direction:column; align-items:center; gap:2px; background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px 12px; min-width:64px; }
+        .animal-tile .animal-emoji { font-size:2rem; line-height:1.1; }
+        .animal-tile .animal-sub { font-size:0.72rem; color:#94a3b8; }
+        .animal-option { width:100%; text-align:center; padding:12px; margin-bottom:10px; font-size:1.7rem; letter-spacing:6px; }
+        .animal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:10px; width:100%; }
+        .tone-feedback { margin-top:10px; padding:10px 12px; border-radius:10px; background:#0f172a; border:1px solid #334155; font-size:0.85rem; line-height:1.5; text-align:left; }
+        .tone-feedback.good { border-color: var(--correct); }
+        .tone-feedback.bad { border-color: var(--wrong); }
+        .syllable-line { display:flex; justify-content:space-between; gap:10px; }
+        .ear-option { width:100%; text-align:left; padding:12px; margin-bottom:10px; }
+        .ear-option .ear-label { font-weight:bold; color:var(--accent); margin-right:8px; }
+        .ear-option.correct-choice { border:2px solid var(--correct) !important; }
+        .ear-option.wrong-choice { border:2px solid var(--wrong) !important; }
         .progress-bar-fill {
             background: var(--correct);
             height: 100%;
@@ -448,8 +463,9 @@
         <section id="section-path" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
             <div style="text-align: center; margin-bottom: 10px;">
                 <h2 style="margin: 0; font-size: 1.2rem;">Dein Thai-Lernpfad</h2>
-                <p style="color: var(--muted); font-size: 0.8rem; margin: 4px 0 0 0;">Wähle deine nächste Station oder Dialog-Übung.</p>
+                <p style="color: var(--muted); font-size: 0.8rem; margin: 4px 0 0 0;">Ein Knoten pro Tag reicht. Der Pfad entscheidet, was dran ist.</p>
             </div>
+            <div id="curriculum-today" style="width:100%; max-width:420px; margin:6px 0 14px 0;"></div>
             <div class="path-nodes" id="path-nodes-container"></div>
         </section>
 
@@ -534,7 +550,7 @@
                     <label style="font-size:0.8rem; color:var(--muted);">Lektion (1-6):</label>
                     <input type="number" id="input-lesson" value="1" min="1" max="6" style="padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff;">
 
-                    <label style="font-size:0.8rem; color:var(--muted);">Ton (0=Mid, 1=Low, 2=Falling, 3=High, 4=Rising):</label>
+                    <label style="font-size:0.8rem; color:var(--muted);">Ton bei einsilbigen Wörtern ohne Tonzeichen (0=Mittel, 1=Tief, 2=Fallend, 3=Hoch, 4=Steigend). Bei mehrsilbigen Wörtern werden die Töne aus den Tonzeichen der Umschrift gelesen (z. B. sà-wàt-dee).</label>
                     <input type="number" id="input-tone" value="0" min="0" max="4" style="padding:10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff;">
 
                     <button type="submit" class="action-btn btn-primary" style="margin-top:10px;">Speichern 🚀</button>
@@ -577,52 +593,52 @@
 
     <script>
         let defaultVocabs = [
-            { thai: "สวัสดี", translit: "sà-wàt-dee", meaning: "Hallo / Guten Tag", tone: 3, lesson: 1, emoji: "👋" },
-            { thai: "ขอบคุณ", translit: "kàwp-kun", meaning: "Danke", tone: 2, lesson: 1, emoji: "🙏" },
-            { thai: "ใช่", translit: "châi", meaning: "Ja", tone: 2, lesson: 1, emoji: "✅" },
-            { thai: "ไม่", translit: "mâi", meaning: "Nein / Nicht", tone: 2, lesson: 1, emoji: "❌" },
-            { thai: "ห้องน้ำ", translit: "hɔ̂ng-náam", meaning: "Toilette / WC", tone: 2, lesson: 1, emoji: "🚻" },
-            { thai: "เท่าไหร่", translit: "thâo-ràai", meaning: "Wieviel kostet das?", tone: 1, lesson: 1, emoji: "💰" },
-            { thai: "ขอโทษ", translit: "kǎw thôot", meaning: "Entschuldigung", tone: 2, lesson: 1, emoji: "🙋‍♂️" },
-            { thai: "ช่วยด้วย", translit: "chûay dûay", meaning: "Hilfe!", tone: 2, lesson: 1, emoji: "🚨" },
-            { thai: "น้ำ", translit: "náam", meaning: "Wasser", tone: 3, lesson: 2, emoji: "💧" },
-            { thai: "กิน", translit: "gin", meaning: "essen", tone: 0, lesson: 2, emoji: "🍚" },
-            { thai: "หิว", translit: "hǐw", meaning: "hungrig", tone: 4, lesson: 2, emoji: "😋" },
-            { thai: "อร่อย", translit: "à-rɔ̀y", meaning: "Lecker!", tone: 1, lesson: 2, emoji: "🍲" },
-            { thai: "เผ็ด", translit: "phèt", meaning: "Scharf", tone: 1, lesson: 2, emoji: "🔥" },
-            { thai: "ไม่เผ็ด", translit: "mâi-phèt", meaning: "Nicht scharf", tone: 2, lesson: 2, emoji: "🥛" },
-            { thai: "เบียร์", translit: "bia", meaning: "Bier", tone: 0, lesson: 2, emoji: "🍺" },
-            { thai: "กาแฟ", translit: "gaa-fɛɛ", meaning: "Kaffee", tone: 0, lesson: 2, emoji: "☕" },
-            { thai: "ผลไม้", translit: "phǒn-la-máai", meaning: "Obst / Früchte", tone: 4, lesson: 2, emoji: "🥭" },
-            { thai: "เพื่อน", translit: "phûan", meaning: "Freund / Freundin", tone: 2, lesson: 3, emoji: "🧑‍🤝‍🧑" },
-            { thai: "ครอบครัว", translit: "krɔ̀ːp-krūa", meaning: "Familie", tone: 1, lesson: 3, emoji: "👨‍👩‍👧‍👦" },
-            { thai: "สบายดีไหม", translit: "sà-baai-dee mǎai", meaning: "Wie geht es dir?", tone: 0, lesson: 3, emoji: "💬" },
-            { thai: "สบายดี", translit: "sà-baai-dee", meaning: "Mir geht es gut", tone: 0, lesson: 3, emoji: "😊" },
-            { thai: "รัก", translit: "rák", meaning: "Liebe / Lieben", tone: 4, lesson: 3, emoji: "❤️" },
-            { thai: "พ่อ", translit: "phɔ̂ɔ", meaning: "Vater", tone: 2, lesson: 3, emoji: "👨" },
-            { thai: "แม่", translit: "mɛ̂ɛ", meaning: "Mutter", tone: 2, lesson: 3, emoji: "👩" },
-            { thai: "รถ", translit: "rót", meaning: "Auto / Fahrzeug", tone: 4, lesson: 4, emoji: "🚗" },
-            { thai: "บ้าน", translit: "bâan", meaning: "Haus / Zuhause", tone: 2, lesson: 4, emoji: "🏠" },
-            { thai: "ไป", translit: "bpai", meaning: "gehen / fahren", tone: 0, lesson: 4, emoji: "🚶‍♂️" },
-            { thai: "มา", translit: "maa", meaning: "kommen", tone: 0, lesson: 4, emoji: "📍" },
-            { thai: "สนามบิน", translit: "sà-nǎam-bin", meaning: "Flughafen", tone: 4, lesson: 4, emoji: "✈️" },
-            { thai: "โรงแรม", translit: "roong-rɛɛm", meaning: "Hotel", tone: 0, lesson: 4, emoji: "🏨" },
-            { thai: "ไกล", translit: "glai", meaning: "weit", tone: 0, lesson: 4, emoji: "🗺️" },
-            { thai: "ใกล้", translit: "glâi", meaning: "nah", tone: 2, lesson: 4, emoji: "📍" },
-            { thai: "หนึ่ง", n: 1, translit: "nùeng", meaning: "Eins (1)", tone: 1, lesson: 5, emoji: "1️⃣" },
-            { thai: "สอง", n: 2, translit: "sɔ̌ɔng", meaning: "Zwei (2)", tone: 4, lesson: 5, emoji: "2️⃣" },
-            { thai: "สาม", n: 3, translit: "sǎam", meaning: "Drei (3)", tone: 4, lesson: 5, emoji: "3️⃣" },
-            { thai: "แพง", translit: "phɛɛng", meaning: "Teuer", tone: 0, lesson: 5, emoji: "💎" },
-            { thai: "ถูก", translit: "thùuk", meaning: "Günstig / Billig", tone: 1, lesson: 5, emoji: "🏷️" },
-            { thai: "เงิน", translit: "ngern", meaning: "Geld", tone: 0, lesson: 5, emoji: "💵" },
-            { thai: "แมว", translit: "mɛɛo", meaning: "Katze", tone: 0, lesson: 6, emoji: "🐱" },
-            { thai: "หมา", translit: "mǎa", meaning: "Hund", tone: 4, lesson: 6, emoji: "🐶" },
-            { thai: "ช้าง", translit: "cháang", meaning: "Elefant", tone: 3, lesson: 6, emoji: "🐘" },
-            { thai: "วัน", translit: "wan", meaning: "Tag", tone: 0, lesson: 6, emoji: "☀️" },
-            { thai: "คืน", translit: "khuun", meaning: "Nacht", tone: 0, lesson: 6, emoji: "🌙" },
-            { thai: "ร้อน", translit: "rɔ́ɔn", meaning: "Heiß", tone: 3, lesson: 6, emoji: "🌡️" },
-            { thai: "หนาว", translit: "nǎao", meaning: "Kalt", tone: 4, lesson: 6, emoji: "❄️" },
-            { thai: "สวย", translit: "suǎy", meaning: "Schön / Hübsch", tone: 4, lesson: 6, emoji: "✨" }
+            { thai: "สวัสดี", translit: "sà-wàt-dee", meaning: "Hallo / Guten Tag", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "wàt", tone: 1 }, { t: "dee", tone: 0 }], lesson: 1, emoji: "👋" },
+            { thai: "ขอบคุณ", translit: "kàwp-kun", meaning: "Danke", tone: 1, syllables: [{ t: "kàwp", tone: 1 }, { t: "kun", tone: 0 }], lesson: 1, emoji: "🙏" },
+            { thai: "ใช่", translit: "châi", meaning: "Ja", tone: 2, syllables: [{ t: "châi", tone: 2 }], lesson: 1, emoji: "✅" },
+            { thai: "ไม่", translit: "mâi", meaning: "Nein / Nicht", tone: 2, syllables: [{ t: "mâi", tone: 2 }], lesson: 1, emoji: "❌" },
+            { thai: "ห้องน้ำ", translit: "hɔ̂ng-náam", meaning: "Toilette / WC", tone: 2, syllables: [{ t: "hɔ̂ng", tone: 2 }, { t: "náam", tone: 3 }], lesson: 1, emoji: "🚻" },
+            { thai: "เท่าไหร่", translit: "thâo-ràai", meaning: "Wieviel kostet das?", tone: 2, syllables: [{ t: "thâo", tone: 2 }, { t: "ràai", tone: 1 }], lesson: 1, emoji: "💰" },
+            { thai: "ขอโทษ", translit: "kǎw thôot", meaning: "Entschuldigung", tone: 4, syllables: [{ t: "kǎw", tone: 4 }, { t: "thôot", tone: 2 }], lesson: 1, emoji: "🙋‍♂️" },
+            { thai: "ช่วยด้วย", translit: "chûay dûay", meaning: "Hilfe!", tone: 2, syllables: [{ t: "chûay", tone: 2 }, { t: "dûay", tone: 2 }], lesson: 1, emoji: "🚨" },
+            { thai: "น้ำ", translit: "náam", meaning: "Wasser", tone: 3, syllables: [{ t: "náam", tone: 3 }], lesson: 2, emoji: "💧" },
+            { thai: "กิน", translit: "gin", meaning: "essen", tone: 0, syllables: [{ t: "gin", tone: 0 }], lesson: 2, emoji: "🍚" },
+            { thai: "หิว", translit: "hǐw", meaning: "hungrig", tone: 4, syllables: [{ t: "hǐw", tone: 4 }], lesson: 2, emoji: "😋" },
+            { thai: "อร่อย", translit: "à-rɔ̀y", meaning: "Lecker!", tone: 1, syllables: [{ t: "à", tone: 1 }, { t: "rɔ̀y", tone: 1 }], lesson: 2, emoji: "🍲" },
+            { thai: "เผ็ด", translit: "phèt", meaning: "Scharf", tone: 1, syllables: [{ t: "phèt", tone: 1 }], lesson: 2, emoji: "🔥" },
+            { thai: "ไม่เผ็ด", translit: "mâi-phèt", meaning: "Nicht scharf", tone: 2, syllables: [{ t: "mâi", tone: 2 }, { t: "phèt", tone: 1 }], lesson: 2, emoji: "🥛" },
+            { thai: "เบียร์", translit: "bia", meaning: "Bier", tone: 0, syllables: [{ t: "bia", tone: 0 }], lesson: 2, emoji: "🍺" },
+            { thai: "กาแฟ", translit: "gaa-fɛɛ", meaning: "Kaffee", tone: 0, syllables: [{ t: "gaa", tone: 0 }, { t: "fɛɛ", tone: 0 }], lesson: 2, emoji: "☕" },
+            { thai: "ผลไม้", translit: "phǒn-la-máai", meaning: "Obst / Früchte", tone: 4, syllables: [{ t: "phǒn", tone: 4 }, { t: "la", tone: 0 }, { t: "máai", tone: 3 }], lesson: 2, emoji: "🥭" },
+            { thai: "เพื่อน", translit: "phûan", meaning: "Freund / Freundin", tone: 2, syllables: [{ t: "phûan", tone: 2 }], lesson: 3, emoji: "🧑‍🤝‍🧑" },
+            { thai: "ครอบครัว", translit: "krɔ̀ːp-krūa", meaning: "Familie", tone: 1, syllables: [{ t: "krɔ̀ːp", tone: 1 }, { t: "krūa", tone: 0 }], lesson: 3, emoji: "👨‍👩‍👧‍👦" },
+            { thai: "สบายดีไหม", translit: "sà-baai-dee mǎai", meaning: "Wie geht es dir?", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "baai", tone: 0 }, { t: "dee", tone: 0 }, { t: "mǎai", tone: 4 }], lesson: 3, emoji: "💬" },
+            { thai: "สบายดี", translit: "sà-baai-dee", meaning: "Mir geht es gut", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "baai", tone: 0 }, { t: "dee", tone: 0 }], lesson: 3, emoji: "😊" },
+            { thai: "รัก", translit: "rák", meaning: "Liebe / Lieben", tone: 3, syllables: [{ t: "rák", tone: 3 }], lesson: 3, emoji: "❤️" },
+            { thai: "พ่อ", translit: "phɔ̂ɔ", meaning: "Vater", tone: 2, syllables: [{ t: "phɔ̂ɔ", tone: 2 }], lesson: 3, emoji: "👨" },
+            { thai: "แม่", translit: "mɛ̂ɛ", meaning: "Mutter", tone: 2, syllables: [{ t: "mɛ̂ɛ", tone: 2 }], lesson: 3, emoji: "👩" },
+            { thai: "รถ", translit: "rót", meaning: "Auto / Fahrzeug", tone: 3, syllables: [{ t: "rót", tone: 3 }], lesson: 4, emoji: "🚗" },
+            { thai: "บ้าน", translit: "bâan", meaning: "Haus / Zuhause", tone: 2, syllables: [{ t: "bâan", tone: 2 }], lesson: 4, emoji: "🏠" },
+            { thai: "ไป", translit: "bpai", meaning: "gehen / fahren", tone: 0, syllables: [{ t: "bpai", tone: 0 }], lesson: 4, emoji: "🚶‍♂️" },
+            { thai: "มา", translit: "maa", meaning: "kommen", tone: 0, syllables: [{ t: "maa", tone: 0 }], lesson: 4, emoji: "📍" },
+            { thai: "สนามบิน", translit: "sà-nǎam-bin", meaning: "Flughafen", tone: 1, syllables: [{ t: "sà", tone: 1 }, { t: "nǎam", tone: 4 }, { t: "bin", tone: 0 }], lesson: 4, emoji: "✈️" },
+            { thai: "โรงแรม", translit: "roong-rɛɛm", meaning: "Hotel", tone: 0, syllables: [{ t: "roong", tone: 0 }, { t: "rɛɛm", tone: 0 }], lesson: 4, emoji: "🏨" },
+            { thai: "ไกล", translit: "glai", meaning: "weit", tone: 0, syllables: [{ t: "glai", tone: 0 }], lesson: 4, emoji: "🗺️" },
+            { thai: "ใกล้", translit: "glâi", meaning: "nah", tone: 2, syllables: [{ t: "glâi", tone: 2 }], lesson: 4, emoji: "📍" },
+            { thai: "หนึ่ง", n: 1, translit: "nùeng", meaning: "Eins (1)", tone: 1, syllables: [{ t: "nùeng", tone: 1 }], lesson: 5, emoji: "1️⃣" },
+            { thai: "สอง", n: 2, translit: "sɔ̌ɔng", meaning: "Zwei (2)", tone: 4, syllables: [{ t: "sɔ̌ɔng", tone: 4 }], lesson: 5, emoji: "2️⃣" },
+            { thai: "สาม", n: 3, translit: "sǎam", meaning: "Drei (3)", tone: 4, syllables: [{ t: "sǎam", tone: 4 }], lesson: 5, emoji: "3️⃣" },
+            { thai: "แพง", translit: "phɛɛng", meaning: "Teuer", tone: 0, syllables: [{ t: "phɛɛng", tone: 0 }], lesson: 5, emoji: "💎" },
+            { thai: "ถูก", translit: "thùuk", meaning: "Günstig / Billig", tone: 1, syllables: [{ t: "thùuk", tone: 1 }], lesson: 5, emoji: "🏷️" },
+            { thai: "เงิน", translit: "ngern", meaning: "Geld", tone: 0, syllables: [{ t: "ngern", tone: 0 }], lesson: 5, emoji: "💵" },
+            { thai: "แมว", translit: "mɛɛo", meaning: "Katze", tone: 0, syllables: [{ t: "mɛɛo", tone: 0 }], lesson: 6, emoji: "🐱" },
+            { thai: "หมา", translit: "mǎa", meaning: "Hund", tone: 4, syllables: [{ t: "mǎa", tone: 4 }], lesson: 6, emoji: "🐶" },
+            { thai: "ช้าง", translit: "cháang", meaning: "Elefant", tone: 3, syllables: [{ t: "cháang", tone: 3 }], lesson: 6, emoji: "🐘" },
+            { thai: "วัน", translit: "wan", meaning: "Tag", tone: 0, syllables: [{ t: "wan", tone: 0 }], lesson: 6, emoji: "☀️" },
+            { thai: "คืน", translit: "khuun", meaning: "Nacht", tone: 0, syllables: [{ t: "khuun", tone: 0 }], lesson: 6, emoji: "🌙" },
+            { thai: "ร้อน", translit: "rɔ́ɔn", meaning: "Heiß", tone: 3, syllables: [{ t: "rɔ́ɔn", tone: 3 }], lesson: 6, emoji: "🌡️" },
+            { thai: "หนาว", translit: "nǎao", meaning: "Kalt", tone: 4, syllables: [{ t: "nǎao", tone: 4 }], lesson: 6, emoji: "❄️" },
+            { thai: "สวย", translit: "suǎy", meaning: "Schön / Hübsch", tone: 4, syllables: [{ t: "suǎy", tone: 4 }], lesson: 6, emoji: "✨" }
         ];
 
         let defaultLetters = [
@@ -634,11 +650,19 @@
             { char: "น", name: "No Nu", meaning: "Maus (น)", class: "low", mnem: "Winkende Maus.", graphic: "🐭" }
         ];
 
+        // Daten-Versionierung: Korrekturen am Grundwortschatz erreichen auch
+        // Geräte mit altem localStorage-Stand. Eigene Wörter bleiben erhalten.
+        const VOCAB_DATA_VERSION = 2;
         let vocabs = JSON.parse(localStorage.getItem('thai_quest_vocabs'));
         if (!vocabs || !Array.isArray(vocabs) || vocabs.length === 0) {
             vocabs = defaultVocabs;
-            localStorage.setItem('thai_quest_vocabs', JSON.stringify(vocabs));
+        } else if (parseInt(localStorage.getItem('thai_quest_vocab_version')) !== VOCAB_DATA_VERSION) {
+            const defaultThai = new Set(defaultVocabs.map(v => v.thai));
+            const customVocabs = vocabs.filter(v => v && v.thai && !defaultThai.has(v.thai));
+            vocabs = defaultVocabs.concat(customVocabs);
         }
+        localStorage.setItem('thai_quest_vocabs', JSON.stringify(vocabs));
+        localStorage.setItem('thai_quest_vocab_version', VOCAB_DATA_VERSION);
 
         let letters = JSON.parse(localStorage.getItem('thai_quest_letters')) || defaultLetters;
 
@@ -760,12 +784,153 @@
         }
 
         const toneDetails = {
-            0: { name: "Mittelton (Mid)", path: "M 10 35 L 90 35" },
-            1: { name: "Tiefton (Low)", path: "M 10 20 L 90 60" },
-            2: { name: "Fallender Ton (Falling)", path: "M 10 50 Q 50 10 90 55" },
-            3: { name: "Hochton (High)", path: "M 10 20 L 90 20" },
-            4: { name: "Steigender Ton (Rising)", path: "M 10 55 Q 50 55 90 15" }
+            0: { name: "Mittelton (Mid)", short: "Mittel", path: "M 10 38 L 90 38" },
+            1: { name: "Tiefton (Low)", short: "Tief", path: "M 10 45 L 90 62" },
+            2: { name: "Fallender Ton (Falling)", short: "Fallend", path: "M 10 38 Q 50 4 90 66" },
+            3: { name: "Hochton (High)", short: "Hoch", path: "M 10 20 L 90 16" },
+            4: { name: "Steigender Ton (Rising)", short: "Steigend", path: "M 10 56 Q 50 68 90 14" }
         };
+
+        // ===== TONE-CORE START =====
+        // Tonformen als Stützpunkte: x = 0..1 (Zeit), y = 0..1 (0 = hoch, 1 = tief)
+        const TONE_SHAPES = {
+            0: [[0,0.50],[0.5,0.50],[1,0.50]],
+            1: [[0,0.58],[0.5,0.70],[1,0.85]],
+            2: [[0,0.42],[0.35,0.14],[0.65,0.38],[1,0.92]],
+            3: [[0,0.24],[0.5,0.20],[1,0.28]],
+            4: [[0,0.78],[0.4,0.88],[0.75,0.55],[1,0.18]]
+        };
+        // Töne, die erfahrungsgemäß am ehesten verwechselt werden
+        const CONFUSABLE_TONES = { 0:[3,1], 1:[0,2], 2:[1,3], 3:[0,2], 4:[1,0] };
+
+        function toneY(tone, x) {
+            const pts = TONE_SHAPES[tone] || TONE_SHAPES[0];
+            const cx = Math.max(0, Math.min(1, x));
+            for (let i = 1; i < pts.length; i++) {
+                if (cx <= pts[i][0]) {
+                    const [x0,y0] = pts[i-1], [x1,y1] = pts[i];
+                    return y0 + (y1-y0) * ((cx-x0) / Math.max(0.0001, x1-x0));
+                }
+            }
+            return pts[pts.length-1][1];
+        }
+
+        function toneFromTranslit(part) {
+            if (/[\u0300àèìòùỳ]/.test(part)) return 1;
+            if (/[\u0302âêîôûŷ]/.test(part)) return 2;
+            if (/[\u0301áéíóúý]/.test(part)) return 3;
+            if (/[\u030cǎěǐǒǔ]/.test(part)) return 4;
+            return 0;
+        }
+
+        function getSyllables(v) {
+            if (v && Array.isArray(v.syllables) && v.syllables.length &&
+                v.syllables.every(sy => sy && typeof sy.tone === 'number')) return v.syllables;
+            const parts = ((v && v.translit) || '').split(/[-\s]+/).filter(Boolean);
+            if (parts.length) return parts.map(t => ({ t, tone: toneFromTranslit(t) }));
+            return [{ t: (v && v.translit) || '', tone: (v && typeof v.tone === 'number') ? v.tone : 0 }];
+        }
+
+        function asSyllables(toneOrVocabOrSyllables) {
+            if (Array.isArray(toneOrVocabOrSyllables)) return toneOrVocabOrSyllables;
+            if (typeof toneOrVocabOrSyllables === 'number') return [{ t:'', tone: toneOrVocabOrSyllables }];
+            return getSyllables(toneOrVocabOrSyllables);
+        }
+
+        // Zeichnung gegen die fünf Tonformen klassifizieren, pro Silbe.
+        // points: [{x,y}] in Canvas-Pixeln, width/height: Canvas-Maße.
+        function classifyDrawing(points, width, height, syllables) {
+            const pad = 20, labelH = 24;
+            const usableW = Math.max(1, width - pad*2), usableH = Math.max(1, height - labelH);
+            const norm = (points || []).map(pt => ({
+                x: (pt.x - pad) / usableW,
+                y: Math.max(0, Math.min(1, pt.y / usableH))
+            })).filter(pt => pt.x > -0.15 && pt.x < 1.15).sort((a,b) => a.x - b.x);
+            const yAt = (x) => {
+                if (!norm.length) return null;
+                if (x <= norm[0].x) return norm[0].y;
+                if (x >= norm[norm.length-1].x) return norm[norm.length-1].y;
+                for (let i = 1; i < norm.length; i++) {
+                    if (x <= norm[i].x) {
+                        const a = norm[i-1], b = norm[i];
+                        if (b.x - a.x < 0.0001) return b.y;
+                        return a.y + (b.y-a.y) * ((x-a.x)/(b.x-a.x));
+                    }
+                }
+                return norm[norm.length-1].y;
+            };
+            const n = syllables.length;
+            const perSyllable = syllables.map((sy, idx) => {
+                const segStart = idx/n, segEnd = (idx+1)/n;
+                const covered = norm.filter(pt => pt.x >= segStart-0.03 && pt.x <= segEnd+0.03);
+                const coverage = covered.length ? (Math.max(...covered.map(pt=>pt.x)) - Math.min(...covered.map(pt=>pt.x))) * n : 0;
+                let bestTone = null, bestScore = Infinity;
+                for (let tone = 0; tone <= 4; tone++) {
+                    let sum = 0, samples = 0;
+                    for (let k = 0; k <= 8; k++) {
+                        const localX = k/8, x = segStart + localX/n;
+                        const uy = yAt(x);
+                        if (uy === null) continue;
+                        const d = uy - toneY(tone, localX);
+                        sum += d*d; samples++;
+                    }
+                    const score = samples ? Math.sqrt(sum/samples) : Infinity;
+                    if (score < bestScore) { bestScore = score; bestTone = tone; }
+                }
+                return { syllable: sy, targetTone: sy.tone, guessedTone: bestTone,
+                         score: bestScore, coverage,
+                         correct: coverage >= 0.35 && bestTone === sy.tone && bestScore <= 0.24 };
+            });
+            return { perSyllable, allCorrect: perSyllable.every(r => r.correct) };
+        }
+
+        function recordToneResult(targetTone, guessedTone) {
+            try {
+                const key = 'thai_quest_tone_stats';
+                const stats = JSON.parse(localStorage.getItem(key)) || { attempts:{}, correct:{}, confusions:{} };
+                stats.attempts[targetTone] = (stats.attempts[targetTone] || 0) + 1;
+                if (guessedTone === targetTone) stats.correct[targetTone] = (stats.correct[targetTone] || 0) + 1;
+                else {
+                    const ck = targetTone + '>' + guessedTone;
+                    stats.confusions[ck] = (stats.confusions[ck] || 0) + 1;
+                }
+                localStorage.setItem(key, JSON.stringify(stats));
+            } catch(e) {}
+        }
+
+        function pickDistractorTone(targetTone) {
+            // Bevorzugt den Ton, mit dem dieser Zielton bisher verwechselt wurde
+            try {
+                const stats = JSON.parse(localStorage.getItem('thai_quest_tone_stats')) || {};
+                let best = null, bestCount = 0;
+                Object.entries(stats.confusions || {}).forEach(([k,count]) => {
+                    const [from,to] = k.split('>').map(Number);
+                    if (from === targetTone && count > bestCount) { best = to; bestCount = count; }
+                });
+                if (best !== null && Math.random() < 0.7) return best;
+            } catch(e) {}
+            const options = CONFUSABLE_TONES[targetTone] || [0,1,2,3,4].filter(t => t !== targetTone);
+            return options[Math.floor(Math.random() * options.length)];
+        }
+
+        function syllableCurveSvg(syllables, width = 260, height = 84, stroke = '#38bdf8') {
+            const pad = 12, labelH = 16, usableW = width - pad*2, usableH = height - labelH - 8;
+            const n = syllables.length;
+            let d = '', labels = '', guides = '';
+            for (let i = 0; i <= 60; i++) {
+                const x01 = i/60, seg = Math.min(n-1, Math.floor(x01*n)), localX = x01*n - seg;
+                const x = pad + x01*usableW, y = 4 + toneY(syllables[seg].tone, localX)*usableH;
+                d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+            }
+            syllables.forEach((sy, idx) => {
+                const cx = pad + ((idx+0.5)/n)*usableW;
+                labels += `<text x="${cx}" y="${height-3}" fill="#94a3b8" font-size="11" text-anchor="middle">${sy.t}</text>`;
+                if (idx > 0) guides += `<line x1="${pad+(idx/n)*usableW}" y1="4" x2="${pad+(idx/n)*usableW}" y2="${4+usableH}" stroke="#334155" stroke-dasharray="3 3"/>`;
+            });
+            return `<svg width="100%" viewBox="0 0 ${width} ${height}" style="display:block; max-width:${width}px;">${guides}<path d="${d}" stroke="${stroke}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${labels}</svg>`;
+        }
+        // ===== TONE-CORE END =====
+
 
         let streakExtendedToday = false;
 
@@ -823,13 +988,13 @@
             if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadThaiVoices;
         }
 
-        function playAudio(text) {
+        function playAudio(text, rate = 0.8) {
             if (!synth) return;
             synth.cancel();
             const cleanText = text.replace(/[^ก-๙a-zA-Z\s]/g, '');
             const utterance = new SpeechSynthesisUtterance(cleanText || text);
             utterance.lang = 'th-TH';
-            utterance.rate = 0.8;
+            utterance.rate = rate;
             if (!thaiVoice) loadThaiVoices();
             if (thaiVoice) utterance.voice = thaiVoice;
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
@@ -887,7 +1052,8 @@
         checkDailyReset();
 
         let sessionCurrent = 0;
-        const sessionTarget = 5;
+        let sessionTarget = 5;
+        let sessionQueue = null;
         let sessionGainedXP = 0;
         let activeLessonFilter = null; 
         let isReviewMode = false;
@@ -895,6 +1061,12 @@
         let currentTrainIndex = null;
         let currentExamIndex = null;
         let currentMixIndex = null;
+        let currentMixVocab = null;
+        let sessionMode = null; // null = gemischt, 'ear' = nur Hören A/B
+        let earState = null;
+        let animalSession = null;
+        let currentNodeId = null;
+        let mixCanvasState = null;
         let trainPoints = [], trainCanvas, trainCtx, trainSnapped = false;
         let examPoints = [], examCanvas, examCtx, examDrawingActive = false;
 
@@ -906,48 +1078,171 @@
             localStorage.setItem('thai_quest_streak', streak);
         }
 
+
+        // ===== Lehrplan: ein Knoten nach dem anderen, ein Knoten pro Tag reicht =====
+        const CURRICULUM = [
+            { id: 'start-1',     title: 'Erste Töne & Tiere',      icon: '🐾', profile: 'start' },
+            { id: 'start-2',     title: 'Silben zusammensetzen',   icon: '🧩', profile: 'build' },
+            { id: 'lektion-1',   title: 'Urlaub & Alltag',         icon: '👋', profile: 'theme', lessonId: 1 },
+            { id: 'dialog-1',    title: 'Im Restaurant',           icon: '🎧', profile: 'dialog', lessonId: 2, dialogId: 0 },
+            { id: 'lektion-2',   title: 'Essen & Restaurant',      icon: '🍲', profile: 'theme', lessonId: 2 },
+            { id: 'lektion-3',   title: 'Freunde & Familie',       icon: '💬', profile: 'theme', lessonId: 3 },
+            { id: 'mix-1',       title: 'Ton-Mix zwischendurch',   icon: '🎲', profile: 'review' },
+            { id: 'lektion-4',   title: 'Transport & Weg',         icon: '🚗', profile: 'theme', lessonId: 4 },
+            { id: 'dialog-2',    title: 'Unterwegs fragen',        icon: '🎧', profile: 'dialog', lessonId: 4, dialogId: 1 },
+            { id: 'lektion-5',   title: 'Zahlen & Einkaufen',      icon: '🔢', profile: 'theme', lessonId: 5 },
+            { id: 'lektion-6',   title: 'Natur, Zeit & Alltag',    icon: '🌿', profile: 'theme', lessonId: 6 },
+            { id: 'mix-2',       title: 'Große Wiederholung',      icon: '🔄', profile: 'review' }
+        ];
+        // Jede Lektion ist gemischt: hören, antworten, zeichnen, Kombi.
+        // Das Rezept garantiert die Abwechslung, die Reihenfolge variiert.
+        const LESSON_RECIPES = {
+            start:  ['intro', 'ma_intro', 'hear_animal', 'hear_ma', 'word_combo', 'ear_ab', 'preview', 'hear_combo'],
+            build:  ['hear_animal', 'word_combo', 'combo_curve', 'ear_ab', 'audio_mc', 'train_canvas', 'hear_combo', 'tone_match'],
+            theme:  ['ear_ab', 'word_combo', 'audio_mc', 'train_canvas', 'tone_match', 'hear_combo', 'emoji_match', 'exam_canvas'],
+            dialog: ['ear_ab', 'audio_mc', 'word_combo', 'tone_match', 'hear_combo', 'train_canvas', 'dialog'],
+            review: ['ear_ab', 'exam_canvas', 'hear_combo', 'tone_match', 'audio_mc', 'combo_curve', 'ear_ab', 'exam_canvas']
+        };
+        const ANIMAL_EXERCISES = ['intro', 'ma_intro', 'hear_animal', 'hear_ma', 'word_combo', 'combo_curve', 'hear_combo', 'preview'];
+
+        function getCurriculumProgress() {
+            try {
+                const progress = JSON.parse(localStorage.getItem('thai_quest_curriculum')) || { completed: {} };
+                // Alte Knoten-IDs aus der ersten Pfad-Version übernehmen
+                const legacy = { 'tiere-1': 'start-1', 'tiere-2': 'start-2', 'tiere-3': 'mix-1', 'wiederholung': 'mix-2' };
+                Object.entries(legacy).forEach(([oldId, newId]) => {
+                    if (progress.completed && progress.completed[oldId] && !progress.completed[newId]) {
+                        progress.completed[newId] = progress.completed[oldId];
+                    }
+                });
+                return progress;
+            } catch(e) { return { completed: {} }; }
+        }
+        function currentCurriculumNode() {
+            const done = getCurriculumProgress().completed || {};
+            return CURRICULUM.find(node => !done[node.id]) || null;
+        }
+        function curriculumDoneToday() {
+            const today = new Date().toDateString();
+            return Object.values(getCurriculumProgress().completed || {}).some(date => date === today);
+        }
+        function markCurriculumComplete(nodeId) {
+            if (!nodeId) return;
+            const progress = getCurriculumProgress();
+            if (!progress.completed) progress.completed = {};
+            if (!progress.completed[nodeId]) {
+                progress.completed[nodeId] = new Date().toDateString();
+                try { localStorage.setItem('thai_quest_curriculum', JSON.stringify(progress)); } catch(e) {}
+            }
+            if (currentNodeId === nodeId) currentNodeId = null;
+        }
+        function startCurriculumNode(nodeId) {
+            const node = CURRICULUM.find(n => n.id === nodeId);
+            if (!node) return;
+            const current = currentCurriculumNode();
+            const done = getCurriculumProgress().completed || {};
+            const isCurrent = current && current.id === node.id;
+            if (!isCurrent && !done[node.id]) { showLockedAlert(); return; }
+            currentNodeId = node.id;
+            sessionMode = 'curriculum';
+            activeLessonFilter = node.lessonId || null;
+            isReviewMode = !node.lessonId;
+            sessionCurrent = 0;
+            sessionGainedXP = 0;
+            sessionQueue = buildLessonQueue(node);
+            sessionTarget = sessionQueue.length;
+            document.getElementById('mix-sub-title').innerText = node.icon + ' ' + node.title;
+            const fill = document.getElementById('session-fill');
+            if (fill) fill.style.width = '0%';
+            switchTab('mix', true);
+        }
+        function buildLessonQueue(node) {
+            const pool = node.lessonId ? vocabs.filter(v => v.lesson == node.lessonId) : vocabs;
+            const usablePool = pool.length ? pool : vocabs;
+            const usedThai = new Set();
+            const pickVocab = () => {
+                const fresh = usablePool.filter(v => !usedThai.has(v.thai));
+                const source = fresh.length ? fresh : usablePool;
+                const v = source[Math.floor(Math.random() * source.length)];
+                usedThai.add(v.thai);
+                return v;
+            };
+            const recipe = (LESSON_RECIPES[node.profile] || LESSON_RECIPES.theme).slice();
+            // Mitte mischen, Einstieg und Abschluss bleiben an ihrem Platz
+            if (node.profile !== 'start' && recipe.length > 3) {
+                const head = recipe.slice(0, 1), tail = recipe.slice(-1);
+                const middle = recipe.slice(1, -1).sort(() => Math.random() - 0.5);
+                recipe.splice(0, recipe.length, ...head, ...middle, ...tail);
+            }
+            return recipe.map(type => {
+                if (type === 'hear_animal') return { type, tone: Math.floor(Math.random() * 5) };
+                if (type === 'hear_ma') return { type, item: MA_CONTRAST[Math.floor(Math.random() * MA_CONTRAST.length)] };
+                if (type === 'preview') return { type, vocab: findVocab('สวัสดี') || pickVocab() };
+                if (type === 'dialog') return { type, dialogId: node.dialogId || 0 };
+                if (ANIMAL_EXERCISES.includes(type)) return { type, vocab: pickVocab() };
+                return { type, vocab: pickVocab(), pool: usablePool };
+            });
+        }
+        function renderCurriculumExercise() {
+            const desc = sessionQueue && sessionQueue[sessionCurrent];
+            if (!desc) return;
+            if (desc.type === 'dialog') { startDialogSession(desc.dialogId); return; }
+            if (ANIMAL_EXERCISES.includes(desc.type)) {
+                animalSession = { step: 0, xp: 0, answered: false, steps: [desc], inCurriculum: true };
+                renderAnimalStep();
+                return;
+            }
+            const v = desc.vocab;
+            currentMixVocab = v;
+            setTimeout(() => playAudio(v.thai), 350);
+            if (desc.type === 'ear_ab') renderMixEarAB(v);
+            else if (desc.type === 'train_canvas') renderMixTrainCanvas(v);
+            else if (desc.type === 'exam_canvas') renderMixExamCanvas(v);
+            else if (desc.type === 'audio_mc') renderMixAudioMC(v, desc.pool || vocabs);
+            else if (desc.type === 'tone_match') renderMixToneMatch(v);
+            else if (desc.type === 'emoji_match') renderMixEmojiMatch(v, desc.pool || vocabs);
+        }
+
         function renderPath() {
             const container = document.getElementById('path-nodes-container');
             if (!container) return;
-            let html = "";
-            let stationList = [
-                { id: 1, title: "Urlaub & Alltag", icon: "✈️", type: "lesson", lessonId: 1 },
-                { id: 2, title: "Essen & Restaurant", icon: "🍲", type: "lesson", lessonId: 2 },
-                { id: 3, title: "Praxis-Dialog 1", icon: "🎧", type: "dialog", dialogId: 0 },
-                { id: 4, title: "Freunde & Familie", icon: "💬", type: "lesson", lessonId: 3 },
-                { id: 5, title: "Transport & Weg", icon: "🚗", type: "lesson", lessonId: 4 },
-                { id: 6, title: "Praxis-Dialog 2", icon: "🎧", type: "dialog", dialogId: 1 }
-            ];
+            const done = getCurriculumProgress().completed || {};
+            const current = currentCurriculumNode();
+            const doneToday = curriculumDoneToday();
 
-            stationList.forEach((station, index) => {
-                let isCompleted = false;
-                if (station.type === 'lesson') {
-                    isCompleted = lessons && lessons[station.lessonId] && lessons[station.lessonId].completed;
-                } else if (station.type === 'dialog') {
-                    let completedDialogs = JSON.parse(localStorage.getItem('thai_quest_dialogs')) || {};
-                    isCompleted = completedDialogs[station.dialogId];
+            const todayBox = document.getElementById('curriculum-today');
+            if (todayBox) {
+                if (!current) {
+                    todayBox.innerHTML = `<div class="tone-feedback good" style="text-align:center;">🏆 Lehrplan geschafft! Wiederhole Knoten frei oder trainiere unten weiter.</div>`;
+                } else if (doneToday) {
+                    todayBox.innerHTML = `<div class="tone-feedback good" style="text-align:center;">⭐ Tagesziel geschafft. Der nächste Knoten wartet morgen, oder du machst freiwillig weiter.</div>
+                        <button class="action-btn" onclick="startCurriculumNode('${current.id}')" style="width:100%; padding:12px; margin-top:8px;">Freiwillig weiter: ${current.icon} ${current.title}</button>`;
+                } else {
+                    todayBox.innerHTML = `<button class="action-btn btn-primary" onclick="startCurriculumNode('${current.id}')" style="width:100%; padding:14px;">▶ Heute dran: ${current.icon} ${current.title}</button>`;
                 }
-                let isUnlocked = (index === 0) || xp > (index * 15);
-                let statusClass = "active";
-                let iconSymbol = station.icon;
-                if (isCompleted) { statusClass = "completed"; iconSymbol = "⭐"; }
-                else if (!isUnlocked) { statusClass = "locked"; iconSymbol = "🔒"; }
+            }
 
-                let clickAction = station.type === 'lesson' 
-                    ? `startSessionForLesson(${station.lessonId})` 
-                    : `startDialogSession(${station.dialogId})`;
-
-                html += `<div class="path-node ${statusClass}" onclick="${isUnlocked ? clickAction : `showLockedAlert()`}">
+            let html = "";
+            CURRICULUM.forEach((node) => {
+                const isCompleted = !!done[node.id];
+                const isCurrent = current && current.id === node.id;
+                const statusClass = isCompleted ? "completed" : (isCurrent ? "active" : "locked");
+                const iconSymbol = isCompleted ? "⭐" : (isCurrent ? node.icon : "🔒");
+                const clickAction = (isCompleted || isCurrent) ? `startCurriculumNode('${node.id}')` : `showLockedAlert()`;
+                html += `<div class="path-node ${statusClass}" onclick="${clickAction}" ${isCurrent ? 'style="outline:2px solid var(--accent); outline-offset:3px;"' : ''}>
                     <div class="node-icon">${iconSymbol}</div>
-                    <div class="node-title">${station.title}</div>
+                    <div class="node-title">${node.title}${isCurrent ? '<br><span style="color:var(--accent); font-weight:bold;">Heute dran</span>' : ''}</div>
                 </div>`;
             });
             container.innerHTML = html;
         }
 
-        function showLockedAlert() { showToast("Schließe erst vorherige Stationen ab! 🔒", false); }
+        function showLockedAlert() { showToast("Dieser Knoten kommt später im Lehrplan. 🔒", false); }
         
-        function startSessionForLesson(lessonId) { 
+        function startSessionForLesson(lessonId, fromCurriculum = false) {
+            sessionQueue = null; sessionTarget = 5;
+            if (!fromCurriculum) currentNodeId = null;
+            sessionMode = null;
             activeLessonFilter = lessonId; 
             isReviewMode = false;
             sessionCurrent = 0; 
@@ -957,13 +1252,289 @@
             switchTab('mix', true);
         }
 
-        function startReviewSession() {
+        function startReviewSession(fromCurriculum = false) {
+            sessionQueue = null; sessionTarget = 5;
+            if (!fromCurriculum) currentNodeId = null;
+            sessionMode = null;
             activeLessonFilter = null;
             isReviewMode = true;
             sessionCurrent = 0;
             sessionGainedXP = 0;
             document.getElementById('mix-sub-title').innerText = "🔄 Wortschatz-Wiederholung";
             switchTab('mix', true);
+        }
+
+        function startEarSession() {
+            sessionQueue = null; sessionTarget = 5;
+            sessionMode = 'ear';
+            activeLessonFilter = null;
+            isReviewMode = true;
+            sessionCurrent = 0;
+            sessionGainedXP = 0;
+            document.getElementById('mix-sub-title').innerText = "👂 Ton hören: A oder B?";
+            switchTab('mix', true);
+        }
+
+
+        // ===== Ton-Tiere: ein Tier pro Ton, als Ankerwort gelernt =====
+        // Das Tier steht für den TON der Silbe, nicht für den Buchstaben.
+        // Alphabet und Konsonantenklassen bleiben ein eigenes Thema.
+        const TONE_ANIMALS = {
+            0: { emoji: '🐱', thai: 'แมว', translit: 'mɛɛo', meaning: 'Katze' },
+            1: { emoji: '🐔', thai: 'ไก่', translit: 'kài', meaning: 'Huhn' },
+            2: { emoji: '🦐', thai: 'กุ้ง', translit: 'kûng', meaning: 'Garnele' },
+            3: { emoji: '🐴', thai: 'ม้า', translit: 'máa', meaning: 'Pferd' },
+            4: { emoji: '🐶', thai: 'หมา', translit: 'mǎa', meaning: 'Hund' }
+        };
+        // Dieselbe Silbe, drei Töne, drei Bedeutungen: der Ma-Kontrast
+        const MA_CONTRAST = [
+            { thai: 'มา', translit: 'maa', meaning: 'kommen', tone: 0 },
+            { thai: 'ม้า', translit: 'máa', meaning: 'Pferd', tone: 3 },
+            { thai: 'หมา', translit: 'mǎa', meaning: 'Hund', tone: 4 }
+        ];
+
+        function animalComboHtml(syllables, showLabels = false) {
+            return `<span class="animal-row">` + syllables.map(sy => {
+                const a = TONE_ANIMALS[sy.tone];
+                return `<span class="animal-tile"><span class="animal-emoji">${a.emoji}</span>${showLabels ? `<span class="animal-sub">${sy.t} · ${toneDetails[sy.tone].short}</span>` : ''}</span>`;
+            }).join('') + `</span>`;
+        }
+        function animalComboText(syllables) {
+            return syllables.map(sy => TONE_ANIMALS[sy.tone].emoji).join(' ');
+        }
+        // Falsche Kombis unterscheiden sich in genau einer Silbe
+        function animalComboOptions(syllables, count = 3) {
+            const seen = new Set([syllables.map(sy => sy.tone).join(',')]);
+            const options = [{ syllables, correct: true }];
+            let guard = 0;
+            while (options.length < count && guard++ < 60) {
+                const idx = Math.floor(Math.random() * syllables.length);
+                const wrongTone = pickDistractorTone(syllables[idx].tone);
+                const variant = syllables.map((sy, i) => i === idx ? { t: sy.t, tone: wrongTone } : sy);
+                const key = variant.map(sy => sy.tone).join(',');
+                if (seen.has(key)) continue;
+                seen.add(key);
+                options.push({ syllables: variant, correct: false, focusIdx: idx, wrongTone });
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+        function findVocab(thai) { return vocabs.find(v => v.thai === thai); }
+        function shuffled(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+        function startAnimalSession(part = null) {
+            sessionMode = 'animals';
+            activeLessonFilter = null;
+            isReviewMode = true;
+            const anchors = shuffled([0,1,2,3,4]);
+            const ma = shuffled(MA_CONTRAST);
+            const pick = (thaiList) => thaiList.map(findVocab).filter(Boolean);
+            const allSteps = [
+                    { type: 'intro' },
+                    { type: 'ma_intro' },
+                    { type: 'hear_animal', tone: anchors[0] },
+                    { type: 'hear_animal', tone: anchors[1] },
+                    { type: 'hear_ma', item: ma[0] },
+                    { type: 'hear_ma', item: ma[1] },
+                    { type: 'word_combo', vocab: pick(['น้ำ','บ้าน','รัก'])[Math.floor(Math.random()*3)] },
+                    { type: 'word_combo', vocab: pick(['ขอบคุณ','เพื่อน','ห้องน้ำ'])[Math.floor(Math.random()*3)] },
+                    { type: 'combo_curve', vocab: pick(['แม่','พ่อ','ช้าง'])[Math.floor(Math.random()*3)] },
+                    { type: 'hear_combo', vocab: pick(['สบายดี','ขอบคุณ','ไม่เผ็ด'])[Math.floor(Math.random()*3)] },
+                    { type: 'preview', vocab: findVocab('สวัสดี') },
+                    { type: 'hear_combo', vocab: findVocab('สวัสดี') }
+            ].filter(st => st.type === 'intro' || st.type === 'ma_intro' || st.vocab || st.item || typeof st.tone === 'number');
+            const partSteps = part === 'intro' ? allSteps.slice(0, 6)
+                : part === 'combo' ? allSteps.slice(6)
+                : allSteps;
+            animalSession = { step: 0, xp: 0, answered: false, steps: partSteps };
+            document.getElementById('mix-sub-title').innerText = "🐾 Ton-Tiere: Silben & Betonung";
+            switchTab('mix', true);
+        }
+
+        function animalProgress() {
+            const fill = document.getElementById('session-fill');
+            if (!fill || !animalSession) return;
+            if (animalSession.inCurriculum && sessionQueue) {
+                fill.style.width = ((sessionCurrent / sessionTarget) * 100) + '%';
+            } else {
+                fill.style.width = ((animalSession.step / animalSession.steps.length) * 100) + '%';
+            }
+        }
+        function nextAnimalStep() {
+            if (!animalSession) return;
+            animalSession.step++;
+            animalSession.answered = false;
+            if (animalSession.step >= animalSession.steps.length) {
+                if (animalSession.inCurriculum) {
+                    const earned = animalSession.xp;
+                    animalSession = null;
+                    advanceSession(earned);
+                    return;
+                }
+                try {
+                    const done = JSON.parse(localStorage.getItem('thai_quest_tone_animals')) || { completions: 0 };
+                    done.completions++; done.lastDate = new Date().toDateString();
+                    localStorage.setItem('thai_quest_tone_animals', JSON.stringify(done));
+                } catch(e) {}
+                markCurriculumComplete(currentNodeId);
+                document.getElementById('section-mix').classList.add('hidden');
+                document.getElementById('section-complete').classList.remove('hidden');
+                document.getElementById('summary-xp').innerText = '+' + animalSession.xp;
+                animalSession = null;
+                return;
+            }
+            renderAnimalStep();
+        }
+        function animalFeedback(isCorrect, explanationHtml, xpGain) {
+            animalSession.answered = true;
+            if (isCorrect && xpGain) { animalSession.xp += xpGain; if (!animalSession.inCurriculum) { xp += xpGain; updateHUD(); } }
+            playSound(isCorrect ? 'correct' : 'wrong');
+            const fb = document.getElementById('animal-feedback');
+            if (fb) fb.innerHTML = `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig!' + (xpGain ? ' +' + xpGain + ' XP' : '') : 'Knapp daneben.'}<br>${explanationHtml}</div>
+                <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Weiter ➔</button></div>`;
+        }
+        function checkAnimalChoice(isCorrect, explanationHtml, xpGain, btn) {
+            if (!animalSession || animalSession.answered) return;
+            if (btn) btn.classList.add(isCorrect ? 'correct-choice' : 'wrong-choice');
+            animalFeedback(isCorrect, explanationHtml, xpGain);
+        }
+
+        function renderAnimalStep() {
+            const container = document.getElementById('card-content-mix');
+            if (!container || !animalSession) return;
+            animalProgress();
+            const st = animalSession.steps[animalSession.step];
+
+            if (st.type === 'intro') {
+                const cards = [0,1,2,3,4].map(tone => {
+                    const a = TONE_ANIMALS[tone];
+                    return `<button class="action-btn" style="padding:12px 6px;" onclick="playAudio('${a.thai}')">
+                        <div style="font-size:2.2rem;">${a.emoji}</div>
+                        <div style="font-size:1.15rem; font-weight:bold;">${a.thai}</div>
+                        <div style="font-size:0.8rem; color:#94a3b8;">${a.translit} · ${a.meaning}</div>
+                        <div style="font-size:0.8rem; color:var(--accent); font-weight:bold;">${toneDetails[tone].short}ton</div>
+                        ${syllableCurveSvg([{ t: a.translit, tone }], 120, 52)}
+                        <div style="font-size:0.75rem;">🔊 antippen</div>
+                    </button>`;
+                }).join('');
+                container.innerHTML = `
+                    <div style="width:100%; grid-column: span 2;">
+                        <div style="font-size:0.85rem; color:var(--accent);">🐾 Fünf Tiere, fünf Töne</div>
+                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Jeder Ton bekommt ein Tier, dessen Name genau so betont wird.
+                        Lern zuerst die Tiere als Vokabeln. Danach steht das Tier für den Ton einer Silbe:
+                        Ein Wort wird zur Tier-Kombination, eine Silbe pro Tier.</p>
+                        <div class="animal-grid">${cards}</div>
+                        <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Verstanden, weiter ➔</button></div>
+                    </div>`;
+                return;
+            }
+
+            if (st.type === 'ma_intro') {
+                const cards = MA_CONTRAST.map(item => {
+                    const a = TONE_ANIMALS[item.tone];
+                    return `<button class="action-btn" style="padding:12px 6px;" onclick="playAudio('${item.thai}')">
+                        <div style="font-size:2.2rem;">${a.emoji}</div>
+                        <div style="font-size:1.3rem; font-weight:bold;">${item.thai}</div>
+                        <div style="font-size:0.85rem; color:#94a3b8;">${item.translit} · ${item.meaning}</div>
+                        <div style="font-size:0.8rem; color:var(--accent); font-weight:bold;">${toneDetails[item.tone].short}ton = ${a.emoji}</div>
+                        ${syllableCurveSvg([{ t: item.translit, tone: item.tone }], 120, 52)}
+                    </button>`;
+                }).join('');
+                container.innerHTML = `
+                    <div style="width:100%; grid-column: span 2;">
+                        <div style="font-size:0.85rem; color:var(--accent);">🎯 Dieselbe Silbe, drei Töne</div>
+                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Alle drei klingen wie „ma“, nur die Betonung ändert die Bedeutung:
+                        kommen, Pferd, Hund. Hör sie dir im Wechsel an, bis du den Unterschied spürst.
+                        Das Tier daneben ist ab jetzt dein Zeichen für diesen Ton.</p>
+                        <div class="animal-grid">${cards}</div>
+                        <div class="btn-group"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Jetzt abfragen ➔</button></div>
+                    </div>`;
+                return;
+            }
+
+            if (st.type === 'hear_animal') {
+                const a = TONE_ANIMALS[st.tone];
+                const options = shuffled([0,1,2,3,4]).map(tone =>
+                    `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${tone === st.tone}, 'Das war ${a.thai} (${a.translit}, ${a.meaning}), ${toneDetails[st.tone].short}ton = ${a.emoji}.', 10, this)">${TONE_ANIMALS[tone].emoji}</button>`).join('');
+                container.innerHTML = `
+                    <div class="card-left-side">
+                        <div style="font-size:0.85rem; color:var(--accent);">👂 Welches Ton-Tier hörst du?</div>
+                        <div class="btn-group" style="justify-content:center; margin-top:14px;">
+                            <button class="action-btn btn-primary" onclick="playAudio('${a.thai}')">🔊 Nochmal hören</button>
+                            <button class="action-btn" onclick="playAudio('${a.thai}', 0.55)">🐢 Langsam</button>
+                        </div>
+                    </div>
+                    <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
+                setTimeout(() => playAudio(a.thai), 350);
+                return;
+            }
+
+            if (st.type === 'hear_ma') {
+                const item = st.item, a = TONE_ANIMALS[item.tone];
+                const options = shuffled(MA_CONTRAST).map(opt =>
+                    `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${opt.tone === item.tone}, 'Gehört hast du ${item.thai} (${item.translit}, ${item.meaning}), ${toneDetails[item.tone].short}ton = ${a.emoji}.', 15, this)">${TONE_ANIMALS[opt.tone].emoji}<span style="font-size:0.85rem; letter-spacing:0; color:#94a3b8;"> ${opt.meaning}</span></button>`).join('');
+                container.innerHTML = `
+                    <div class="card-left-side">
+                        <div style="font-size:0.85rem; color:var(--accent);">👂 Kommen, Pferd oder Hund?</div>
+                        <div style="font-size:0.85rem; color:#94a3b8; margin-top:8px; text-align:center;">Nur die Betonung entscheidet.</div>
+                        <div class="btn-group" style="justify-content:center; margin-top:14px;">
+                            <button class="action-btn btn-primary" onclick="playAudio('${item.thai}')">🔊 Nochmal hören</button>
+                            <button class="action-btn" onclick="playAudio('${item.thai}', 0.55)">🐢 Langsam</button>
+                        </div>
+                    </div>
+                    <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
+                setTimeout(() => playAudio(item.thai), 350);
+                return;
+            }
+
+            if (st.type === 'word_combo' || st.type === 'hear_combo') {
+                const v = st.vocab, syllables = getSyllables(v);
+                const options = animalComboOptions(syllables, 3).map(opt =>
+                    `<button class="action-btn choice-btn animal-option" onclick="checkAnimalChoice(${opt.correct}, '${v.thai} (${v.translit}, ${v.meaning}) ist ${animalComboText(syllables)}: ${syllables.map(sy => sy.t + ' ' + toneDetails[sy.tone].short).join(', ')}.', 15, this)">${animalComboText(opt.syllables)}</button>`).join('');
+                const hear = st.type === 'hear_combo';
+                container.innerHTML = `
+                    <div class="card-left-side">
+                        <div style="font-size:0.85rem; color:var(--accent);">${hear ? '👂 Welche Tier-Kombi hörst du?' : '🧩 Welche Tier-Kombi gehört zum Wort?'}</div>
+                        ${hear
+                            ? `<div class="btn-group" style="justify-content:center; margin-top:14px;"><button class="action-btn btn-primary" onclick="playAudio('${v.thai}')">🔊 Nochmal hören</button><button class="action-btn" onclick="playAudio('${v.thai}', 0.55)">🐢 Langsam</button></div>`
+                            : `<div class="vocab-emoji-card">${getVocabEmoji(v)}</div><div class="word-row"><div class="thai-word">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning} · eine Silbe, ein Tier</div>`}
+                    </div>
+                    <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
+                setTimeout(() => playAudio(v.thai), 350);
+                return;
+            }
+
+            if (st.type === 'combo_curve') {
+                const v = st.vocab, syllables = getSyllables(v);
+                const options = animalComboOptions(syllables, 3).map(opt =>
+                    `<button class="action-btn choice-btn ear-option" onclick="checkAnimalChoice(${opt.correct}, '${animalComboText(syllables)} heißt ${syllables.map(sy => toneDetails[sy.tone].short).join(' + ')}, wie in ${v.thai} (${v.translit}, ${v.meaning}).', 15, this)">${syllableCurveSvg(opt.syllables, 220, 72)}</button>`).join('');
+                container.innerHTML = `
+                    <div class="card-left-side">
+                        <div style="font-size:0.85rem; color:var(--accent);">📈 Welche Kurve machen die Tiere?</div>
+                        <div style="margin:16px 0;">${animalComboHtml(syllables)}</div>
+                        <div style="color:#94a3b8; font-size:0.85rem;">Jedes Tier ist eine Silbe mit seinem Ton.</div>
+                    </div>
+                    <div class="card-right-side"><div style="width:100%;">${options}</div><div id="animal-feedback"></div></div>`;
+                return;
+            }
+
+            if (st.type === 'preview') {
+                const v = st.vocab, syllables = getSyllables(v);
+                container.innerHTML = `
+                    <div style="width:100%; grid-column: span 2; text-align:center;">
+                        <div style="font-size:0.85rem; color:var(--accent);">✨ Vorschau-Wort</div>
+                        <div class="thai-word" style="font-size:2.4rem; margin:10px 0;">${v.thai}</div>
+                        <div class="translit">${v.translit} · ${v.meaning}</div>
+                        <div style="margin:16px 0;">${animalComboHtml(syllables, true)}</div>
+                        <p style="font-size:0.9rem; color:#cbd5e1; line-height:1.5;">Drei Silben, drei Tiere: ${syllables.map(sy => TONE_ANIMALS[sy.tone].emoji + ' ' + sy.t).join(' · ')}.
+                        Sprich es mit den Tieren im Kopf nach. Gleich hörst du es ohne Schrift und wählst nur die Kombi.</p>
+                        <div class="btn-group" style="justify-content:center;">
+                            <button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button>
+                            <button class="action-btn btn-primary" onclick="nextAnimalStep()">Bereit ➔</button>
+                        </div>
+                    </div>`;
+                setTimeout(() => playAudio(v.thai), 350);
+                return;
+            }
         }
 
         function renderAlphabet() {
@@ -1111,7 +1682,17 @@
                 let completedDialogs = JSON.parse(localStorage.getItem('thai_quest_dialogs')) || {};
                 completedDialogs[dialogId] = true;
                 localStorage.setItem('thai_quest_dialogs', JSON.stringify(completedDialogs));
-                setTimeout(() => switchTab('path'), 1500);
+                const wasCurriculumDialog = sessionMode === 'curriculum' && !!currentNodeId;
+                markCurriculumComplete(currentNodeId);
+                if (wasCurriculumDialog) {
+                    sessionGainedXP += 30;
+                    document.getElementById('section-dialog').classList.add('hidden');
+                    document.getElementById('section-complete').classList.remove('hidden');
+                    document.getElementById('summary-xp').innerText = '+' + sessionGainedXP;
+                    sessionQueue = null;
+                } else {
+                    setTimeout(() => switchTab('path'), 1500);
+                }
             } else { playSound('wrong'); showToast("Falsch. Versuch es nochmal!", false); }
         }
 
@@ -1120,6 +1701,7 @@
             const fill = document.getElementById('session-fill');
             if(fill) fill.style.width = ((sessionCurrent / sessionTarget) * 100) + "%";
             if (sessionCurrent >= sessionTarget) {
+                markCurriculumComplete(currentNodeId);
                 if (!isReviewMode && activeLessonFilter && lessons[activeLessonFilter]) {
                     lessons[activeLessonFilter].completed = true;
                     localStorage.setItem('thai_quest_lessons', JSON.stringify(lessons));
@@ -1158,6 +1740,8 @@
 
         function loadRandomMixMission() {
             updateHUD();
+            if (sessionMode === 'animals' && animalSession) { renderAnimalStep(); return; }
+            if (sessionMode === 'curriculum' && sessionQueue) { renderCurriculumExercise(); return; }
             const container = document.getElementById('card-content-mix');
             if (!container) return;
             let availableVocabs = vocabs;
@@ -1165,13 +1749,14 @@
                 availableVocabs = vocabs.filter(v => v.lesson == activeLessonFilter);
                 if (!availableVocabs || availableVocabs.length === 0) availableVocabs = vocabs;
             }
-            const missionTypes = ['train_canvas', 'exam_canvas', 'audio_mc', 'tone_match', 'emoji_match', 'mnem_match'];
+            const missionTypes = sessionMode === 'ear' ? ['ear_ab'] : ['train_canvas', 'exam_canvas', 'audio_mc', 'tone_match', 'emoji_match', 'mnem_match', 'ear_ab', 'ear_ab'];
             const chosenType = missionTypes[Math.floor(Math.random() * missionTypes.length)];
 
             if (chosenType === 'mnem_match' && letters.length > 0) { renderMixMnemMatch(); return; }
 
             currentMixIndex = Math.floor(Math.random() * availableVocabs.length);
             const v = availableVocabs[currentMixIndex];
+            currentMixVocab = v;
             setTimeout(() => playAudio(v.thai), 350);
 
             if (chosenType === 'train_canvas') renderMixTrainCanvas(v);
@@ -1179,6 +1764,7 @@
             else if (chosenType === 'audio_mc') renderMixAudioMC(v, availableVocabs);
             else if (chosenType === 'tone_match') renderMixToneMatch(v);
             else if (chosenType === 'emoji_match') renderMixEmojiMatch(v, availableVocabs);
+            else if (chosenType === 'ear_ab') renderMixEarAB(v);
         }
 
         function renderMixMnemMatch() {
@@ -1218,6 +1804,59 @@
             return `<svg width="40" height="24" viewBox="0 0 100 70" style="display:inline-block; vertical-align:middle; margin-right:8px;"><path d="${toneDetails[tone].path}" stroke="#38bdf8" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`;
         }
 
+
+        // Hören und entscheiden: Welche der beiden Kurven hast du gehört?
+        // Die falsche Kurve unterscheidet sich in genau einer Silbe.
+        function renderMixEarAB(v) {
+            const syllables = getSyllables(v);
+            const focusIdx = Math.floor(Math.random() * syllables.length);
+            const targetTone = syllables[focusIdx].tone;
+            const distractorTone = pickDistractorTone(targetTone);
+            const wrongSyllables = syllables.map((sy, i) => i === focusIdx ? { t: sy.t, tone: distractorTone } : sy);
+            const correctFirst = Math.random() < 0.5;
+            earState = { vocab: v, focusIdx, targetTone, distractorTone, correctIndex: correctFirst ? 0 : 1, answered: false };
+            const options = correctFirst ? [syllables, wrongSyllables] : [wrongSyllables, syllables];
+            const labels = ['A', 'B'];
+            const optionsHtml = options.map((opt, i) =>
+                `<button class="action-btn choice-btn ear-option" id="ear-option-${i}" onclick="checkEarAB(${i})"><span class="ear-label">${labels[i]}</span>${syllableCurveSvg(opt)}</button>`
+            ).join('');
+            document.getElementById('card-content-mix').innerHTML = `
+                <div class="card-left-side">
+                    <div style="font-size: 0.8rem; color: var(--accent);">👂 Ton hören: A oder B?</div>
+                    <div style="font-size:0.85rem; color:#94a3b8; margin:10px 0; text-align:center;">Hör dir das Wort an. Welche Kurve passt zur Aussprache?<br>Die Kurven unterscheiden sich in einer Silbe.</div>
+                    <div class="btn-group" style="justify-content:center;">
+                        <button class="action-btn btn-primary" onclick="playAudio('${v.thai}')">🔊 Nochmal hören</button>
+                        <button class="action-btn" onclick="playAudio('${v.thai}', 0.55)">🐢 Langsam</button>
+                    </div>
+                    <div id="ear-reveal" style="margin-top:12px; text-align:center;"></div>
+                </div>
+                <div class="card-right-side">
+                    <div style="width:100%;">${optionsHtml}</div>
+                    <div id="ear-feedback"></div>
+                </div>`;
+        }
+
+        function checkEarAB(selected) {
+            if (!earState || earState.answered) return;
+            earState.answered = true;
+            const v = earState.vocab;
+            const isCorrect = selected === earState.correctIndex;
+            recordToneResult(earState.targetTone, isCorrect ? earState.targetTone : earState.distractorTone);
+            const correctBtn = document.getElementById('ear-option-' + earState.correctIndex);
+            if (correctBtn) correctBtn.classList.add('correct-choice');
+            if (!isCorrect) {
+                const wrongBtn = document.getElementById('ear-option-' + selected);
+                if (wrongBtn) wrongBtn.classList.add('wrong-choice');
+            }
+            const focus = getSyllables(v)[earState.focusIdx];
+            playSound(isCorrect ? 'correct' : 'wrong');
+            document.getElementById('ear-reveal').innerHTML =
+                `<div class="thai-word" style="font-size:1.6rem;">${v.thai}</div><div class="translit">${v.translit}</div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning}</div>`;
+            document.getElementById('ear-feedback').innerHTML =
+                `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig gehört! +15 XP' : 'Knapp daneben.'}<br>Silbe „${focus.t}“ ist <b>${toneDetails[earState.targetTone].short}</b>, nicht ${toneDetails[earState.distractorTone].short}.</div>
+                 <div class="btn-group"><button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button><button class="action-btn btn-primary" onclick="advanceSession(${isCorrect ? 15 : 0})">Weiter ➔</button></div>`;
+        }
+
         function renderMixTrainCanvas(v) {
             const showTranslit = shouldShowTranslit(true);
             document.getElementById('card-content-mix').innerHTML = `
@@ -1229,9 +1868,9 @@
                 </div>
                 <div class="card-right-side">
                     <div class="canvas-container"><canvas id="mixTrainCanvas"></canvas></div>
-                    <div class="btn-group"><button class="action-btn" onclick="loadRandomMixMission()">Überspringen</button><button class="action-btn btn-primary" onclick="advanceSession(15)">Richtig ➔</button></div>
+                    <div id="mix-feedback"></div><div class="btn-group" id="mix-btn-group"><button class="action-btn" onclick="clearMixCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkMixCanvasDrawing('train')">Prüfen ➔</button></div>
                 </div>`;
-            setupMixCanvas('mixTrainCanvas', v.tone, true, v);
+            setupMixCanvas('mixTrainCanvas', v, true, v);
         }
 
         function renderMixExamCanvas(v) {
@@ -1245,37 +1884,32 @@
                 </div>
                 <div class="card-right-side">
                     <div class="canvas-container" style="border-color: #ef4444;"><canvas id="mixExamCanvas"></canvas></div>
-                    <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkMixExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>
+                    <div id="mix-feedback"></div><div class="btn-group" id="mix-btn-group"><button class="action-btn" onclick="clearMixCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkMixCanvasDrawing('exam')" style="background:var(--falling);">Einreichen ➔</button></div>
                 </div>`;
-            setupMixExamCanvas('mixExamCanvas');
+            setupMixCanvas('mixExamCanvas', v, false, v);
         }
 
-        function setupMixExamCanvas(canvasId) {
-            const canvas = document.getElementById(canvasId);
-            if(!canvas) return;
-            const ctx = canvas.getContext('2d');
-            canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight;
-            examPoints = [];
-            const getCoord = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
-            canvas.onmousedown = (e) => { examPoints = [getCoord(e)]; examDrawingActive = true; };
-            canvas.onmousemove = (e) => { if(examDrawingActive) { examPoints.push(getCoord(e)); redrawExamCanvas(ctx, canvas); } };
-            canvas.onmouseup = () => { examDrawingActive = false; };
-            canvas.ontouchstart = (e) => { examPoints = [getCoord(e.touches[0])]; examDrawingActive = true; e.preventDefault(); };
-            canvas.ontouchmove = (e) => { if(examDrawingActive) { examPoints.push(getCoord(e.touches[0])); redrawExamCanvas(ctx, canvas); e.preventDefault(); } };
-            canvas.ontouchend = () => { examDrawingActive = false; };
+        function clearMixCanvas() {
+            if (!mixCanvasState) return;
+            mixCanvasState.points = []; mixCanvasState.checked = false;
+            const fb = document.getElementById('mix-feedback'); if (fb) fb.innerHTML = '';
+            redrawCanvas(mixCanvasState.ctx, mixCanvasState.canvas, [], mixCanvasState.vocab, mixCanvasState.hasGhost, false);
         }
 
-        function redrawExamCanvas(ctx, canvas) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (examPoints.length < 2) return;
-            ctx.beginPath(); ctx.moveTo(examPoints[0].x, examPoints[0].y);
-            for(let p of examPoints) ctx.lineTo(p.x, p.y);
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4; ctx.stroke();
-        }
-
-        function checkMixExamDrawing() {
-            if (examPoints.length < 5) { playSound('wrong'); showToast("Bitte zeichne die Kurve!", false); return; }
-            playSound('correct'); showToast("Richtig gezeichnet! 🎉 +25 XP", true); advanceSession(25);
+        function checkMixCanvasDrawing(kind) {
+            if (!mixCanvasState || mixCanvasState.checked) return;
+            const v = mixCanvasState.vocab;
+            if (mixCanvasState.points.length < 5) { playSound('wrong'); showToast("Bitte zeichne die Kurve über alle Silben!", false); return; }
+            mixCanvasState.checked = true;
+            const result = evaluateAndRecord(mixCanvasState.points, mixCanvasState.canvas, v);
+            drawCurveFeedback(mixCanvasState.ctx, mixCanvasState.canvas, v, mixCanvasState.points);
+            playSound(result.allCorrect ? 'correct' : 'wrong');
+            const xpGain = result.allCorrect ? (kind === 'exam' ? 25 : 15) : 0;
+            const fb = document.getElementById('mix-feedback');
+            if (fb) fb.innerHTML = `<div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? `<div>+${xpGain} XP</div>` : ''}</div>`;
+            const group = document.getElementById('mix-btn-group');
+            if (group) group.innerHTML = `${result.allCorrect ? '' : `<button class="action-btn" onclick="${kind === 'exam' ? 'renderMixExamCanvas(currentMixVocab)' : 'renderMixTrainCanvas(currentMixVocab)'}">Nochmal versuchen</button>`}<button class="action-btn btn-primary" onclick="advanceSession(${xpGain})">Weiter ➔</button>`;
+            playAudio(v.thai);
         }
 
         function renderMixAudioMC(v, pool) {
@@ -1306,29 +1940,37 @@
         }
 
         function renderMixToneMatch(v) {
-            const showTranslit = shouldShowTranslit(true);
-            let options = [v.tone];
-            while(options.length < 4) { let rt = Math.floor(Math.random() * 5); if(!options.includes(rt)) options.push(rt); }
+            const syllables = getSyllables(v);
+            const focusIdx = Math.floor(Math.random() * syllables.length);
+            const targetTone = syllables[focusIdx].tone;
+            const wrongTones = [pickDistractorTone(targetTone)];
+            while (wrongTones.length < 3) {
+                const rt = Math.floor(Math.random() * 5);
+                if (rt !== targetTone && !wrongTones.includes(rt)) wrongTones.push(rt);
+            }
+            let options = [{ syllables, correct: true }].concat(wrongTones.map(t => ({
+                syllables: syllables.map((sy, i) => i === focusIdx ? { t: sy.t, tone: t } : sy), correct: false
+            })));
             options.sort(() => Math.random() - 0.5);
             let htmlOptions = '';
-            options.forEach(t => {
-                htmlOptions += `<button class="action-btn choice-btn" onclick="checkToneMatch(${t}, ${v.tone})">${getToneCurveSvg(t)} ${toneDetails[t].name}</button>`;
+            options.forEach(opt => {
+                htmlOptions += `<button class="action-btn choice-btn ear-option" onclick="checkToneMatch(${opt.correct})">${syllableCurveSvg(opt.syllables, 220, 72)}</button>`;
             });
             document.getElementById('card-content-mix').innerHTML = `
                 <div class="card-left-side">
-                    <div style="font-size: 0.8rem; color: var(--streak);">🎯 Welcher Ton gehört dazu?</div>
+                    <div style="font-size: 0.8rem; color: var(--streak);">🎯 Welche Tonkurve gehört zum Wort?</div>
                     <div class="vocab-emoji-card">${getVocabEmoji(v)}</div>
-                    <div class="thai-word" style="margin:5px 0;">${v.thai}</div>
-                    ${showTranslit ? `<div class="translit">${v.translit}</div>` : `<div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet</div>`}
+                    <div class="word-row"><div class="thai-word" style="margin:5px 0;">${v.thai}</div><button class="audio-btn" onclick="playAudio('${v.thai}')">🔊</button></div>
+                    <div style="font-size:0.8rem; color:#64748b; margin-bottom:15px;">🔒 Umschrift ausgeblendet, sie würde die Töne verraten</div>
                 </div>
                 <div class="card-right-side">
                     <div style="width:100%;">${htmlOptions}</div>
                 </div>`;
         }
 
-        function checkToneMatch(selected, correct) {
-            if(selected === correct) { playSound('correct'); playAudio(vocabs[currentMixIndex].thai); showToast("Richtig! 🎉 +15 XP", true); advanceSession(15); }
-            else { playSound('wrong'); showToast(`Falsch! Gesucht: ${toneDetails[correct].name}`, false); }
+        function checkToneMatch(isCorrect) {
+            if (isCorrect) { playSound('correct'); if (currentMixVocab) playAudio(currentMixVocab.thai); showToast("Richtig! 🎉 +15 XP", true); advanceSession(15); }
+            else { playSound('wrong'); showToast("Falsch! Hör dir das Wort nochmal an und achte auf jede Silbe. 💡", false); }
         }
 
         function renderMixEmojiMatch(v, pool) {
@@ -1359,35 +2001,35 @@
             else { playSound('wrong'); showToast("Falsch! 💡", false); }
         }
 
-        function setupMixCanvas(canvasId, tone, hasGhost, vocabObj) {
+        function setupMixCanvas(canvasId, vocabObj, hasGhost, vocabForAudio) {
             const canvas = document.getElementById(canvasId);
-            if(!canvas) return;
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
             canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight;
-            let points = []; let isDrawing = false;
-            if(hasGhost) drawGhost(ctx, canvas, tone);
+            mixCanvasState = { canvas, ctx, points: [], vocab: vocabObj, hasGhost, checked: false };
+            if (hasGhost) drawGhost(ctx, canvas, vocabObj);
+            else drawSyllableCurve(ctx, canvas, getSyllables(vocabObj), 'rgba(0,0,0,0)', 0, false);
             const getCoord = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
-            canvas.onmousedown = (e) => { isDrawing = true; points = [getCoord(e)]; };
-            canvas.onmousemove = (e) => { if(!isDrawing) return; points.push(getCoord(e)); redrawCanvas(ctx, canvas, points, tone, hasGhost, false); };
-            canvas.onmouseup = () => { if(!isDrawing) return; isDrawing = false; if(hasGhost && points.length > 3) { drawPerfectCurve(ctx, canvas, tone); playAudio(vocabObj ? vocabObj.thai : vocabs[currentMixIndex].thai); } };
-            canvas.ontouchstart = (e) => { isDrawing = true; points = [getCoord(e.touches[0])]; e.preventDefault(); };
-            canvas.ontouchmove = (e) => { if(!isDrawing) return; points.push(getCoord(e.touches[0])); redrawCanvas(ctx, canvas, points, tone, hasGhost, false); e.preventDefault(); };
-            canvas.ontouchend = () => { if(!isDrawing) return; isDrawing = false; if(hasGhost && points.length > 3) { drawPerfectCurve(ctx, canvas, tone); playAudio(vocabObj ? vocabObj.thai : vocabs[currentMixIndex].thai); } };
+            let isDrawing = false;
+            canvas.onmousedown = (e) => { if (mixCanvasState.checked) return; isDrawing = true; mixCanvasState.points = [getCoord(e)]; };
+            canvas.onmousemove = (e) => { if (!isDrawing || mixCanvasState.checked) return; mixCanvasState.points.push(getCoord(e)); redrawCanvas(ctx, canvas, mixCanvasState.points, vocabObj, hasGhost, false); };
+            canvas.onmouseup = () => { isDrawing = false; };
+            canvas.ontouchstart = (e) => { if (mixCanvasState.checked) return; isDrawing = true; mixCanvasState.points = [getCoord(e.touches[0])]; e.preventDefault(); };
+            canvas.ontouchmove = (e) => { if (!isDrawing || mixCanvasState.checked) return; mixCanvasState.points.push(getCoord(e.touches[0])); redrawCanvas(ctx, canvas, mixCanvasState.points, vocabObj, hasGhost, false); e.preventDefault(); };
+            canvas.ontouchend = () => { isDrawing = false; };
         }
 
-        function redrawCanvas(ctx, canvas, points, tone, hasGhost, snapped) {
+        function redrawCanvas(ctx, canvas, points, vocabObj, hasGhost, snapped) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if(hasGhost) drawGhost(ctx, canvas, tone);
-            if(points.length < 2) return;
-            ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
-            for(let p of points) ctx.lineTo(p.x, p.y);
-            ctx.strokeStyle = snapped ? '#10b981' : '#38bdf8'; ctx.lineWidth = 4; ctx.stroke();
+            if (hasGhost) drawGhost(ctx, canvas, vocabObj);
+            else drawSyllableCurve(ctx, canvas, getSyllables(vocabObj), 'rgba(0,0,0,0)', 0, false);
+            drawUserPoints(ctx, points, snapped ? '#10b981' : '#38bdf8');
         }
 
-        function loadTrainCard() {
+        function loadTrainCard(keepIndex = false) {
             updateHUD();
             if (!vocabs || vocabs.length === 0) return;
-            currentTrainIndex = Math.floor(Math.random() * vocabs.length);
+            if (!keepIndex || currentTrainIndex === null) currentTrainIndex = Math.floor(Math.random() * vocabs.length);
             const v = vocabs[currentTrainIndex];
             trainSnapped = false;
             setTimeout(() => playAudio(v.thai), 300);
@@ -1401,7 +2043,7 @@
                 </div>
                 <div class="card-right-side">
                     <div class="canvas-container"><canvas id="trainCanvas"></canvas></div>
-                    <div class="btn-group"><button class="action-btn" onclick="clearTrainCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkTrainDrawing()">Richtig ➔</button></div>
+                    <div id="train-feedback"></div><div class="btn-group" id="train-btn-group"><button class="action-btn" onclick="clearTrainCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkTrainDrawing()">Prüfen ➔</button></div>
                 </div>`;
             setupTrainCanvas();
         }
@@ -1415,17 +2057,23 @@
             const getCoord = (e) => { const r = trainCanvas.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
             trainCanvas.onmousedown = (e) => { trainPoints = [getCoord(e)]; trainSnapped = false; redrawTrain(); };
             trainCanvas.onmousemove = (e) => { if(trainPoints.length) { trainPoints.push(getCoord(e)); redrawTrain(); } };
-            trainCanvas.onmouseup = () => { if(trainPoints.length > 3) { drawPerfectCurve(trainCtx, trainCanvas, currentVocab.tone); trainSnapped = true; playAudio(currentVocab.thai); } };
+            trainCanvas.onmouseup = () => { if(trainPoints.length > 3) playAudio(currentVocab.thai); };
             trainCanvas.ontouchstart = (e) => { trainPoints = [getCoord(e.touches[0])]; trainSnapped = false; redrawTrain(); e.preventDefault(); };
             trainCanvas.ontouchmove = (e) => { if(trainPoints.length) { trainPoints.push(getCoord(e.touches[0])); redrawTrain(); e.preventDefault(); } };
-            trainCanvas.ontouchend = () => { if(trainPoints.length > 3) { drawPerfectCurve(trainCtx, trainCanvas, currentVocab.tone); trainSnapped = true; playAudio(currentVocab.thai); } };
-            drawGhost(trainCtx, trainCanvas, currentVocab.tone);
+            trainCanvas.ontouchend = () => { if(trainPoints.length > 3) playAudio(currentVocab.thai); };
+            drawGhost(trainCtx, trainCanvas, currentVocab);
         }
 
-        function clearTrainCanvas() { trainPoints = []; trainSnapped = false; redrawTrain(); }
+        function clearTrainCanvas() {
+            trainPoints = []; trainSnapped = false;
+            const fb = document.getElementById('train-feedback'); if (fb) fb.innerHTML = '';
+            const group = document.getElementById('train-btn-group');
+            if (group) group.innerHTML = '<button class="action-btn" onclick="clearTrainCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkTrainDrawing()">Prüfen ➔</button>';
+            redrawTrain();
+        }
         function redrawTrain() {
             trainCtx.clearRect(0, 0, trainCanvas.width, trainCanvas.height);
-            drawGhost(trainCtx, trainCanvas, vocabs[currentTrainIndex].tone);
+            drawGhost(trainCtx, trainCanvas, vocabs[currentTrainIndex]);
             if (trainPoints.length < 2) return;
             trainCtx.beginPath(); trainCtx.moveTo(trainPoints[0].x, trainPoints[0].y);
             for(let p of trainPoints) trainCtx.lineTo(p.x, p.y);
@@ -1433,14 +2081,25 @@
         }
 
         function checkTrainDrawing() {
-            if (!trainSnapped && trainPoints.length < 3) { playSound('wrong'); showToast("Bitte Kurve einzeichnen!", false); return; }
-            playSound('correct'); xp += 10; showToast("Super trainiert! +10 XP", true); loadTrainCard();
+            if (trainSnapped) return;
+            if (trainPoints.length < 5) { playSound('wrong'); showToast("Bitte Kurve über alle Silben einzeichnen!", false); return; }
+            trainSnapped = true;
+            const v = vocabs[currentTrainIndex];
+            const result = evaluateAndRecord(trainPoints, trainCanvas, v);
+            drawCurveFeedback(trainCtx, trainCanvas, v, trainPoints);
+            playSound(result.allCorrect ? 'correct' : 'wrong');
+            if (result.allCorrect) { xp += 10; updateHUD(); }
+            const fb = document.getElementById('train-feedback');
+            if (fb) fb.innerHTML = `<div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? '<div>+10 XP</div>' : ''}</div>`;
+            const group = document.getElementById('train-btn-group');
+            if (group) group.innerHTML = `${result.allCorrect ? '' : '<button class="action-btn" onclick="loadTrainCard(true)">Nochmal versuchen</button>'}<button class="action-btn btn-primary" onclick="loadTrainCard()">Nächstes Wort ➔</button>`;
+            playAudio(v.thai);
         }
 
-        function loadExamCard() {
+        function loadExamCard(keepIndex = false) {
             updateHUD();
             if (!vocabs || vocabs.length === 0) return;
-            currentExamIndex = Math.floor(Math.random() * vocabs.length);
+            if (!keepIndex || currentExamIndex === null) currentExamIndex = Math.floor(Math.random() * vocabs.length);
             const v = vocabs[currentExamIndex];
             setTimeout(() => playAudio(v.thai), 300);
             const showTranslit = shouldShowTranslit(true);
@@ -1453,7 +2112,7 @@
                 </div>
                 <div class="card-right-side">
                     <div class="canvas-container" style="border-color: #ef4444;"><canvas id="examCanvas"></canvas></div>
-                    <div class="btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>
+                    <div id="exam-feedback"></div><div class="btn-group" id="exam-btn-group"><button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkExamDrawing()" style="background:var(--falling);">Einreichen ➔</button></div>
                 </div>`;
             setupExamCanvas();
         }
@@ -1462,7 +2121,8 @@
             examCanvas = document.getElementById('examCanvas');
             examCtx = examCanvas.getContext('2d');
             examCanvas.width = examCanvas.parentElement.clientWidth; examCanvas.height = examCanvas.parentElement.clientHeight;
-            examPoints = [];
+            examPoints = []; examDrawingActive = false;
+            drawSyllableCurve(examCtx, examCanvas, getSyllables(vocabs[currentExamIndex]), 'rgba(0,0,0,0)', 0, false);
             const getCoord = (e) => { const r = examCanvas.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
             examCanvas.onmousedown = (e) => { examPoints = [getCoord(e)]; examDrawingActive = true; redrawExam(); };
             examCanvas.onmousemove = (e) => { if(examDrawingActive && examPoints.length) { examPoints.push(getCoord(e)); redrawExam(); } };
@@ -1472,45 +2132,103 @@
             examCanvas.ontouchend = () => { examDrawingActive = false; };
         }
 
-        function clearExamCanvas() { examPoints = []; redrawExam(); }
+        function clearExamCanvas() {
+            examPoints = [];
+            const fb = document.getElementById('exam-feedback'); if (fb) fb.innerHTML = '';
+            const group = document.getElementById('exam-btn-group');
+            if (group) group.innerHTML = '<button class="action-btn" onclick="clearExamCanvas()">Löschen</button><button class="action-btn btn-primary" onclick="checkExamDrawing()" style="background:var(--falling);">Einreichen ➔</button>';
+            redrawExam();
+        }
         function redrawExam() {
             examCtx.clearRect(0, 0, examCanvas.width, examCanvas.height);
-            if (examPoints.length < 2) return;
-            examCtx.beginPath(); examCtx.moveTo(examPoints[0].x, examPoints[0].y);
-            for(let p of examPoints) examCtx.lineTo(p.x, p.y);
-            examCtx.strokeStyle = '#f8fafc'; examCtx.lineWidth = 4; examCtx.stroke();
+            drawSyllableCurve(examCtx, examCanvas, getSyllables(vocabs[currentExamIndex]), 'rgba(0,0,0,0)', 0, false);
+            drawUserPoints(examCtx, examPoints, '#f8fafc');
         }
 
         function checkExamDrawing() {
-            if (examPoints.length < 5) { playSound('wrong'); showToast("Bitte zeichnen!", false); return; }
-            const correctTone = vocabs[currentExamIndex].tone;
-            playSound('correct'); xp += 25; showToast("Prüfung bestanden! 🎉 +25 XP", true);
-            document.getElementById('card-content-exam').innerHTML = `<div style="color: #10b981; font-size: 1.5rem; font-weight: bold; text-align:center; width:100%; grid-column: span 2;">Richtig! 🎉<br><span style="color: #38bdf8; font-size: 1rem;">Gesucht war: ${toneDetails[correctTone].name}</span><br><br><button class="action-btn btn-primary" onclick="loadExamCard()" style="width: 100%; max-width:200px;">Nächste Frage ➔</button></div>`;
-            updateHUD();
+            if (examPoints.length < 5) { playSound('wrong'); showToast("Bitte Kurve über alle Silben zeichnen!", false); return; }
+            const v = vocabs[currentExamIndex];
+            const result = evaluateAndRecord(examPoints, examCanvas, v);
+            drawCurveFeedback(examCtx, examCanvas, v, examPoints);
+            playSound(result.allCorrect ? 'correct' : 'wrong');
+            if (result.allCorrect) { xp += 25; updateHUD(); }
+            const fb = document.getElementById('exam-feedback');
+            if (fb) fb.innerHTML = `<div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? '<div>Prüfung bestanden! +25 XP</div>' : ''}</div>`;
+            const group = document.getElementById('exam-btn-group');
+            if (group) group.innerHTML = `${result.allCorrect ? '' : '<button class="action-btn" onclick="loadExamCard(true)">Nochmal versuchen</button>'}<button class="action-btn btn-primary" onclick="loadExamCard()">Nächste Frage ➔</button>`;
+            playAudio(v.thai);
         }
 
-        function drawGhost(ctx, canvas, tone) {
-            ctx.save(); ctx.beginPath(); ctx.strokeStyle = 'rgba(71, 85, 105, 0.3)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-            const w = canvas.width, h = canvas.height;
-            if (tone === 0) { ctx.moveTo(20, h/2); ctx.lineTo(w - 20, h/2); }
-            else if (tone === 1) { ctx.moveTo(20, h/3); ctx.lineTo(w - 20, h * 0.8); }
-            else if (tone === 2) { ctx.moveTo(20, h * 0.7); ctx.quadraticCurveTo(w/2, 10, w - 20, h * 0.85); }
-            else if (tone === 3) { ctx.moveTo(20, h/4); ctx.lineTo(w - 20, h/4); }
-            else if (tone === 4) { ctx.moveTo(20, h * 0.8); ctx.quadraticCurveTo(w/2, h, w - 20, h/4); }
+        function drawGhost(ctx, canvas, toneOrVocab) {
+            drawSyllableCurve(ctx, canvas, asSyllables(toneOrVocab), 'rgba(148,163,184,0.55)', 3, true);
+        }
+
+        function drawPerfectCurve(ctx, canvas, toneOrVocab) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawSyllableCurve(ctx, canvas, asSyllables(toneOrVocab), '#10b981', 5, false);
+        }
+        function drawSyllableCurve(ctx, canvas, syllables, style, lineWidth, dashed) {
+            const pad = 20, labelH = 24;
+            const usableW = canvas.width - pad*2, usableH = canvas.height - labelH;
+            const n = syllables.length;
+            ctx.save();
+            // Silben-Trennlinien + Umschrift unter den Segmenten
+            ctx.strokeStyle = 'rgba(71,85,105,0.5)'; ctx.lineWidth = 1; ctx.setLineDash([3,4]);
+            for (let i = 1; i < n; i++) {
+                const x = pad + (i/n)*usableW;
+                ctx.beginPath(); ctx.moveTo(x, 6); ctx.lineTo(x, usableH); ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+            syllables.forEach((sy, idx) => {
+                if (sy.t) ctx.fillText(sy.t, pad + ((idx+0.5)/n)*usableW, canvas.height - 7);
+            });
+            ctx.beginPath();
+            ctx.strokeStyle = style; ctx.lineWidth = lineWidth; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            if (dashed) ctx.setLineDash([5,5]);
+            for (let i = 0; i <= 80; i++) {
+                const x01 = i/80, seg = Math.min(n-1, Math.floor(x01*n)), localX = x01*n - seg;
+                const x = pad + x01*usableW, y = toneY(syllables[seg].tone, localX)*usableH;
+                if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+            }
             ctx.stroke(); ctx.restore();
         }
 
-        function drawPerfectCurve(ctx, canvas, tone) {
+        function drawUserPoints(ctx, points, style) {
+            if (!points || points.length < 2) return;
+            ctx.save(); ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let pt of points) ctx.lineTo(pt.x, pt.y);
+            ctx.strokeStyle = style; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.stroke(); ctx.restore();
+        }
+
+        // Zielkurve (grün) + eigene Linie (weiß) übereinander, für ehrliches Feedback
+        function drawCurveFeedback(ctx, canvas, vocab, points) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawGhost(ctx, canvas, tone);
-            ctx.beginPath(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-            const w = canvas.width, h = canvas.height;
-            if (tone === 0) { ctx.moveTo(20, h/2); ctx.lineTo(w - 20, h/2); }
-            else if (tone === 1) { ctx.moveTo(20, h/3); ctx.lineTo(w - 20, h * 0.8); }
-            else if (tone === 2) { ctx.moveTo(20, h * 0.7); ctx.quadraticCurveTo(w/2, 10, w - 20, h * 0.85); }
-            else if (tone === 3) { ctx.moveTo(20, h/4); ctx.lineTo(w - 20, h/4); }
-            else if (tone === 4) { ctx.moveTo(20, h * 0.8); ctx.quadraticCurveTo(w/2, h, w - 20, h/4); }
-            ctx.stroke();
+            drawSyllableCurve(ctx, canvas, getSyllables(vocab), '#10b981', 4, false);
+            drawUserPoints(ctx, points, '#f8fafc');
+        }
+
+        function curveFeedbackHtml(result) {
+            const lines = result.perSyllable.map(r => {
+                const name = r.syllable.t || toneDetails[r.targetTone].short;
+                if (r.coverage < 0.35) return `<div class="syllable-line"><span>${name}</span><span>⚠️ zu kurz gezeichnet</span></div>`;
+                if (r.correct) return `<div class="syllable-line"><span>${name}</span><span>✅ ${toneDetails[r.targetTone].short}</span></div>`;
+                return `<div class="syllable-line"><span>${name}</span><span>❌ wie ${toneDetails[r.guessedTone].short}, Ziel: ${toneDetails[r.targetTone].short}</span></div>`;
+            }).join('');
+            const head = result.allCorrect
+                ? '🎉 Alle Silben richtig! <span style="color:#94a3b8;">Grün = Zielkurve, Weiß = deine Linie.</span>'
+                : 'Knapp daneben. <span style="color:#94a3b8;">Grün = Zielkurve, Weiß = deine Linie.</span>';
+            return `<div>${head}</div>${lines}`;
+        }
+
+        function evaluateAndRecord(points, canvas, vocab) {
+            const result = classifyDrawing(points, canvas.width, canvas.height, getSyllables(vocab));
+            result.perSyllable.forEach(r => {
+                if (r.coverage >= 0.35) recordToneResult(r.targetTone, r.guessedTone);
+            });
+            return result;
         }
 
         function renderLessons() {
@@ -1534,13 +2252,19 @@
 
         function addVocab(e) {
             e.preventDefault();
+            const newTranslit = document.getElementById('input-translit').value;
+            const newSyllables = newTranslit.split(/[-\s]+/).filter(Boolean).map(t => ({ t, tone: toneFromTranslit(t) }));
+            if (newSyllables.length === 1 && newSyllables[0].tone === 0) {
+                newSyllables[0].tone = parseInt(document.getElementById('input-tone').value) || 0;
+            }
             vocabs.push({
                 thai: document.getElementById('input-thai').value,
-                translit: document.getElementById('input-translit').value,
+                translit: newTranslit,
                 meaning: document.getElementById('input-meaning').value,
                 emoji: document.getElementById('input-image').value,
                 lesson: parseInt(document.getElementById('input-lesson').value),
-                tone: parseInt(document.getElementById('input-tone').value)
+                tone: newSyllables.length ? newSyllables[0].tone : 0,
+                syllables: newSyllables
             });
             localStorage.setItem('thai_quest_vocabs', JSON.stringify(vocabs));
             document.getElementById('add-form').reset();
