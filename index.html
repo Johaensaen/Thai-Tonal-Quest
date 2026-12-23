@@ -447,6 +447,44 @@
             box-shadow: 0 12px 32px rgba(0,0,0,0.45);
         }
         .sticky-weiter .action-btn { flex: 1; padding: 14px; font-size: 1.05rem; }
+        /* Übungsmodus: Kopf- und Fußleiste weg, alles kompakter */
+        body.in-exercise header, body.in-exercise .bottom-nav { display: none !important; }
+        body.in-exercise main { padding: 10px 12px 150px 12px; }
+        body.in-exercise .sticky-weiter, body.in-exercise .sticky-feedback {
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        }
+        body.in-exercise .sub-header-bar { margin-bottom: 8px; padding: 6px 10px; }
+        body.in-exercise .progress-bar-container { margin-bottom: 8px; }
+        body.in-exercise .card { padding: 14px; margin-bottom: 10px; }
+        body.in-exercise .vocab-emoji-card { font-size: 2.4rem; margin-bottom: 4px; }
+        body.in-exercise .thai-word { font-size: 2.1rem; }
+        body.in-exercise .translit { margin-bottom: 8px; }
+        body.in-exercise .choice-btn { padding: 8px 12px; margin-bottom: 6px; }
+        body.in-exercise .animal-option { padding: 7px; margin-bottom: 6px; font-size: 1.45rem; }
+        body.in-exercise .action-btn { padding: 10px; }
+        body.in-exercise .canvas-container { height: 150px; margin: 6px 0 10px 0; }
+        body.in-exercise .animal-tile { padding: 7px 9px; min-width: 56px; }
+        body.in-exercise .animal-tile .animal-emoji { font-size: 1.6rem; }
+        /* Erklärung + Weiter als schwebende Leiste über dem Inhalt */
+        .sticky-feedback {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+            width: calc(100% - 24px);
+            max-width: 468px;
+            z-index: 121;
+            box-sizing: border-box;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+        }
+        .sticky-feedback .tone-feedback { margin: 0 0 8px 0; }
+        .sticky-feedback .btn-row { display: flex; gap: 8px; }
+        .sticky-feedback .btn-row .action-btn { flex: 1; padding: 13px; font-size: 1.05rem; }
         .tone-feedback { margin-top:10px; padding:10px 12px; border-radius:10px; background:#0f172a; border:1px solid #334155; font-size:0.85rem; line-height:1.5; text-align:left; }
         .tone-feedback.good { border-color: var(--correct); }
         .tone-feedback.bad { border-color: var(--wrong); }
@@ -1398,7 +1436,7 @@
                 } catch(e) {}
                 markCurriculumComplete(currentNodeId);
                 document.getElementById('section-mix').classList.add('hidden');
-                document.getElementById('section-complete').classList.remove('hidden');
+                if (document.body) document.body.classList.remove('in-exercise'); document.getElementById('section-complete').classList.remove('hidden');
                 document.getElementById('summary-xp').innerText = '+' + animalSession.xp;
                 animalSession = null;
                 return;
@@ -1410,8 +1448,8 @@
             if (isCorrect && xpGain) { animalSession.xp += xpGain; if (!animalSession.inCurriculum) { xp += xpGain; updateHUD(); } }
             playSound(isCorrect ? 'correct' : 'wrong');
             const fb = document.getElementById('animal-feedback');
-            if (fb) fb.innerHTML = `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig!' + (xpGain ? ' +' + xpGain + ' XP' : '') : 'Knapp daneben.'}<br>${explanationHtml}</div>
-                <div class="sticky-weiter"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Weiter ➔</button></div>`;
+            if (fb) fb.innerHTML = `<div class="sticky-feedback"><div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig!' + (xpGain ? ' +' + xpGain + ' XP' : '') : 'Knapp daneben.'}<br>${explanationHtml}</div>
+                <div class="btn-row"><button class="action-btn btn-primary" onclick="nextAnimalStep()">Weiter ➔</button></div></div>`;
         }
         function checkAnimalChoice(isCorrect, explanationHtml, xpGain, btn) {
             if (!animalSession || animalSession.answered) return;
@@ -1711,7 +1749,7 @@
                 if (wasCurriculumDialog) {
                     sessionGainedXP += 30;
                     document.getElementById('section-dialog').classList.add('hidden');
-                    document.getElementById('section-complete').classList.remove('hidden');
+                    if (document.body) document.body.classList.remove('in-exercise'); document.getElementById('section-complete').classList.remove('hidden');
                     document.getElementById('summary-xp').innerText = '+' + sessionGainedXP;
                     sessionQueue = null;
                 } else {
@@ -1731,12 +1769,13 @@
                     localStorage.setItem('thai_quest_lessons', JSON.stringify(lessons));
                 }
                 document.getElementById('section-mix').classList.add('hidden');
-                document.getElementById('section-complete').classList.remove('hidden');
+                if (document.body) document.body.classList.remove('in-exercise'); document.getElementById('section-complete').classList.remove('hidden');
                 document.getElementById('summary-xp').innerText = "+" + sessionGainedXP;
             } else { loadRandomMixMission(); }
         }
 
         function switchTab(tab, keepPathActive = false) {
+            if (document.body) document.body.classList.toggle('in-exercise', tab === 'mix' || tab === 'dialog' || tab === 'train' || tab === 'exam');
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             ['section-path', 'section-mix', 'section-dialog', 'section-complete', 'section-train', 'section-exam', 'section-lessons', 'section-alphabet', 'section-letter-studio', 'section-settings', 'section-add'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1877,8 +1916,8 @@
             document.getElementById('ear-reveal').innerHTML =
                 `<div class="thai-word" style="font-size:1.6rem;">${v.thai}</div><div class="translit">${v.translit}</div><div style="color:#94a3b8; font-size:0.85rem;">${v.meaning}</div>`;
             document.getElementById('ear-feedback').innerHTML =
-                `<div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig gehört! +15 XP' : 'Knapp daneben.'}<br>Silbe „${focus.t}“ ist <b>${toneDetails[earState.targetTone].short}</b>, nicht ${toneDetails[earState.distractorTone].short}.</div>
-                 <div class="sticky-weiter"><button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button><button class="action-btn btn-primary" onclick="advanceSession(${isCorrect ? 15 : 0})">Weiter ➔</button></div>`;
+                `<div class="sticky-feedback"><div class="tone-feedback ${isCorrect ? 'good' : 'bad'}">${isCorrect ? '🎉 Richtig gehört! +15 XP' : 'Knapp daneben.'}<br>Silbe „${focus.t}“ ist <b>${toneDetails[earState.targetTone].short}</b>, nicht ${toneDetails[earState.distractorTone].short}.</div>
+                 <div class="btn-row"><button class="action-btn" onclick="playAudio('${v.thai}')">🔊 Anhören</button><button class="action-btn btn-primary" onclick="advanceSession(${isCorrect ? 15 : 0})">Weiter ➔</button></div></div>`;
         }
 
         function renderMixTrainCanvas(v) {
@@ -1930,9 +1969,10 @@
             playSound(result.allCorrect ? 'correct' : 'wrong');
             const xpGain = result.allCorrect ? (kind === 'exam' ? 25 : 15) : 0;
             const fb = document.getElementById('mix-feedback');
-            if (fb) fb.innerHTML = `<div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? `<div>+${xpGain} XP</div>` : ''}</div>`;
+            if (fb) fb.innerHTML = `<div class="sticky-feedback"><div class="tone-feedback ${result.allCorrect ? 'good' : 'bad'}">${curveFeedbackHtml(result)}${result.allCorrect ? `<div>+${xpGain} XP</div>` : ''}</div>
+                <div class="btn-row">${result.allCorrect ? '' : `<button class="action-btn" onclick="${kind === 'exam' ? 'renderMixExamCanvas(currentMixVocab)' : 'renderMixTrainCanvas(currentMixVocab)'}">Nochmal versuchen</button>`}<button class="action-btn btn-primary" onclick="advanceSession(${xpGain})">Weiter ➔</button></div></div>`;
             const group = document.getElementById('mix-btn-group');
-            if (group) { group.className = 'sticky-weiter'; group.innerHTML = `${result.allCorrect ? '' : `<button class="action-btn" onclick="${kind === 'exam' ? 'renderMixExamCanvas(currentMixVocab)' : 'renderMixTrainCanvas(currentMixVocab)'}">Nochmal versuchen</button>`}<button class="action-btn btn-primary" onclick="advanceSession(${xpGain})">Weiter ➔</button>`; }
+            if (group) group.innerHTML = '';
             playAudio(v.thai);
         }
 
